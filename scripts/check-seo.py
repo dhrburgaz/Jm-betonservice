@@ -2,6 +2,8 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
+from urllib.robotparser import RobotFileParser
+import re
 from xml.etree import ElementTree as ET
 import sys
 
@@ -31,7 +33,7 @@ class SEO(HTMLParser):
             name = a.get("name", "").lower()
             if name == "description":
                 self.descriptions.append(a.get("content", ""))
-            elif name == "robots":
+            elif name in ("robots", "googlebot"):
                 self.robots.append(a.get("content", "").lower())
 
     def handle_data(self, data):
@@ -50,9 +52,12 @@ def verify(root):
     assert ORIGIN + "/projecten/" in urls, "Project gallery absent from sitemap"
     robots = (root / "robots.txt").read_text(encoding="utf-8")
     assert "Sitemap: " + ORIGIN + "/sitemap.xml" in robots, "Wrong sitemap reference"
+    crawler = RobotFileParser()
+    crawler.parse(robots.splitlines())
     titles, descriptions = set(), set()
     for url in urls:
         assert url and url.startswith(ORIGIN + "/"), f"Noncanonical origin: {url}"
+        assert crawler.can_fetch("Googlebot", url), f"Googlebot blocked by robots.txt: {url}"
         u = urlsplit(url)
         assert not u.query and not u.fragment and u.path.endswith("/"), url
         page = (root / u.path.lstrip("/") / "index.html").resolve()
@@ -64,7 +69,7 @@ def verify(root):
         assert p.h1 == 1, f"Expected one H1: {url}"
         assert len(p.titles) == 1 and p.titles[0].strip(), f"Missing/duplicate title: {url}"
         assert len(p.descriptions) == 1 and len(p.descriptions[0].strip()) >= 40, f"Missing/short description: {url}"
-        assert not any("noindex" in value or "none" in value.split(",") for value in p.robots), f"Noindex: {url}"
+        assert not any({"noindex", "none"} & set(re.split(r"[,\s]+", value.strip())) for value in p.robots), f"Noindex: {url}"
         title, desc = p.titles[0].strip(), p.descriptions[0].strip()
         assert title not in titles, f"Duplicate title: {url}"
         assert desc not in descriptions, f"Duplicate description: {url}"
