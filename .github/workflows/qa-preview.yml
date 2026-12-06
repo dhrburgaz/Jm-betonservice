@@ -71,3 +71,6 @@ jobs:
           python3 scripts/premium-copy.py _site
           python3 scripts/smoke-preview.py _site /
           python3 scripts/check-seo.py _site
+
+      - name: Test SEO checker met synthetische regressies
+        run: python3 scripts/test-seo-fixtures.py
