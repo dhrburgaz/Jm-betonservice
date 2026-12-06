@@ -75,6 +75,8 @@ privacy_details = (
     'E-mail: <a href="mailto:info@jmbetonservice.nl">info@jmbetonservice.nl</a>.'
 )
 local_meta = {
+    "projecten/index.html": ("Werkfoto’s en vloerprojecten | JM Betonservice",
+        "Bekijk werkfoto’s van JM Betonservice: vloerafwerking, balkonwerk en voorbereiding van de ondergrond. Bespreek uw eigen project en vraag een offerte aan."),
     "index.html": ("Gietvloeren & betonreparatie Dordrecht | JM Betonservice",
         "JM Betonservice in Dordrecht: gietvloeren, balkonrenovatie en betonreparatie in Zuid-Holland, Zeeland en regio Amsterdam. Vraag uw offerte aan."),
     "contact/index.html": ("Contact & offerte | JM Betonservice Dordrecht",
