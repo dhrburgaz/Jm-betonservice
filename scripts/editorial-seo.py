@@ -75,6 +75,14 @@ privacy_details = (
     'E-mail: <a href="mailto:info@jmbetonservice.nl">info@jmbetonservice.nl</a>.'
 )
 local_meta = {
+    "diensten/gietvloeren/index.html": ("Gietvloer in Dordrecht & omgeving | JM Betonservice",
+        "Een gietvloer laten aanbrengen in Dordrecht of omgeving? JM Betonservice adviseert over de ondergrond, voorbereiding en afwerking voor woningen en bedrijven."),
+    "diensten/betonreparatie/index.html": ("Betonreparatie Dordrecht & omgeving | JM Betonservice",
+        "Betonschade, scheuren of beschadigde betonranden? JM Betonservice uit Dordrecht beoordeelt de situatie en adviseert over passend betonherstel."),
+    "diensten/balkoncoatings/index.html": ("Balkonrenovatie & balkoncoating Dordrecht | JM Betonservice",
+        "Uw balkonvloer laten renoveren of coaten in Dordrecht en omgeving? Vraag advies over de voorbereiding, herstel en afwerking bij JM Betonservice."),
+    "bedrijven/index.html": ("Bedrijfsvloeren & epoxyvloeren Dordrecht | JM Betonservice",
+        "Vloerafwerking voor garages, werkplaatsen en bedrijfsruimtes. JM Betonservice uit Dordrecht adviseert over belasting, voorbereiding en onderhoud."),
     "projecten/index.html": ("Werkfoto’s en vloerprojecten | JM Betonservice",
         "Bekijk werkfoto’s van JM Betonservice: vloerafwerking, balkonwerk en voorbereiding van de ondergrond. Bespreek uw eigen project en vraag een offerte aan."),
     "index.html": ("Gietvloeren & betonreparatie Dordrecht | JM Betonservice",
