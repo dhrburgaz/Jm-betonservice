@@ -71,3 +71,18 @@ jobs:
           python3 scripts/premium-copy.py _site
           python3 scripts/smoke-preview.py _site /
           python3 scripts/check-seo.py _site
+
+      - name: Test SEO checker met synthetische regressies
+        run: python3 scripts/test-seo-fixtures.py
+
+      - name: Controleer nieuwe zoekinhoud en broodkruimelpaden in de definitieve export
+        run: python3 scripts/check-search-content.py _site
+
+      - name: Test de reviewsecties op mobiel en desktop met Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/jm-visual" --no-audit --no-fund --ignore-scripts playwright@1.58.2
+          python3 -m http.server 18744 --bind 127.0.0.1 --directory _site &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:18744/ >/dev/null && break; sleep 1; done
+          NODE_PATH="$RUNNER_TEMP/jm-visual/node_modules" CHROME_PATH="$(command -v google-chrome)" node scripts/test-review-layout.cjs
