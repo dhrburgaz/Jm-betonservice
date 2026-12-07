@@ -63,3 +63,11 @@ jobs:
 
       - name: Controleer gedrag van WhatsApp-formulier en foto-validatie
         run: node scripts/test-form-controller.mjs _site/contact/index.html
+
+      - name: Bouw de definitieve domeinversie zonder publicatie
+        run: |
+          python3 scripts/migrate-domain.py _site
+          python3 scripts/editorial-seo.py _site
+          python3 scripts/premium-copy.py _site
+          python3 scripts/smoke-preview.py _site /
+          python3 scripts/check-seo.py _site
