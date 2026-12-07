@@ -181,3 +181,59 @@ for slug, (heading, detail_heading, explanation, call_to_action) in service_deta
     source = source.replace(anchor, detail + anchor, 1)
     page.write_text(source, encoding="utf-8")
 print("Local service content verified on three existing service pages.")
+
+# Assign separate jobs to existing pages rather than publishing duplicate city
+# pages. In particular /bedrijven/ is a buyer's overview, /epoxyvloeren/ the
+# material-specific service, and the comparison guide remains informational.
+intent_pages = {
+    "bedrijven/": ("Bedrijfsvloer laten aanbrengen in Dordrecht",
+        "Werkplaats, garage of bedrijfsruimte in Dordrecht? Vergelijk vloerafwerkingen op belasting, onderhoud en de staat van de vloer voordat u een offerte aanvraagt."),
+    "diensten/epoxyvloeren/": ("Epoxyvloer voor garage of werkplaats in Dordrecht",
+        "Een epoxyvloer voor een garage, werkplaats of bedrijfsruimte? JM Betonservice in Dordrecht kijkt naar de ondergrond, verkeersbelasting en gewenste afwerking."),
+    "diensten/vloercoatings/": ("Vloercoating voor garage of werkplaats in Dordrecht",
+        "Wilt u een bestaande garagevloer of werkplaatsvloer laten coaten? JM Betonservice beoordeelt in Dordrecht en omgeving of de ondergrond geschikt is."),
+    "diensten/egaliseren/": ("Vloer laten egaliseren in Dordrecht",
+        "Een ongelijke ondervloer laten egaliseren als voorbereiding op een nieuwe vloerafwerking? JM Betonservice beoordeelt welke voorbereiding uw vloer nodig heeft."),
+    "diensten/grindvloeren/": ("Grindvloer laten leggen in Dordrecht",
+        "Een grindvloer met herkenbare korrelstructuur? JM Betonservice in Dordrecht adviseert over de ondergrond, afwerking en het onderhoud van uw vloer."),
+    "diensten/injectiewerk-vochtproblemen/": ("Scheurinjectie bij betonschade of vochtproblemen",
+        "Een betonscheur of vochtprobleem laten beoordelen in Dordrecht en omgeving? JM Betonservice bekijkt of injectiewerk bij de oorzaak en uw situatie past."),
+}
+for route, (heading, description) in intent_pages.items():
+    page = root / route / "index.html"
+    source = page.read_text(encoding="utf-8")
+    heading = html.escape(heading)
+    description = html.escape(description)
+    source, n = re.subn(r'(<h1 id="page-title">).*?(</h1>)',
+                       lambda m: m[1] + heading + m[2], source, count=1)
+    assert n == 1, route
+    title = heading + " | JM Betonservice"
+    source, n = re.subn(r"<title>.*?</title>", lambda m: f"<title>{title}</title>", source, count=1)
+    assert n == 1, route
+    for attr, key, value in [("property", "og:title", title), ("name", "description", description),
+                             ("property", "og:description", description)]:
+        source, n = re.subn(fr'<meta {attr}="{key}" content="[^"]*">',
+                            lambda m: f'<meta {attr}="{key}" content="{value}">', source, count=1)
+        assert n == 1, (route, key)
+    page.write_text(source, encoding="utf-8")
+
+guide_paths = {
+    "tips-advies/gietvloer-of-epoxyvloer/": (
+        "Gaat het om een woonruimte of om een garage of werkplaats? Bekijk wat JM doet met ",
+        (("/diensten/gietvloeren/", "gietvloeren"), ("/diensten/epoxyvloeren/", "epoxyvloeren voor functionele ruimtes"))),
+    "tips-advies/balkonvloer-coaten/": (
+        "Wilt u weten of uw balkon vooral een nieuwe afwerking nodig heeft of eerst herstel? Lees meer over ",
+        (("/diensten/balkoncoatings/", "balkonrenovatie en balkoncoating"), ("/diensten/betonreparatie/", "betonreparatie bij beschadigde randen"))),
+    "tips-advies/vloer-voorbereiden/": (
+        "Heeft de bestaande vloer hoogteverschillen of oneffenheden? Bekijk hoe JM kijkt naar ",
+        (("/diensten/egaliseren/", "de vloer egaliseren"), ("/diensten/vloercoatings/", "de ondergrond voorbereiden op een coating"))),
+}
+for route, (intro, links) in guide_paths.items():
+    page = root / route / "index.html"
+    source = page.read_text(encoding="utf-8")
+    anchor = ">Meer uitleg</h2>"
+    first, second = [f'<a href="{url}">{html.escape(label)}</a>' for url, label in links]
+    assert source.count(anchor) == 1, route
+    source = source.replace(anchor, anchor + f"<p>{html.escape(intro)}{first} en {second}.</p>", 1)
+    page.write_text(source, encoding="utf-8")
+print("Expanded search-intent coverage: six service pages and three advice pages.")
