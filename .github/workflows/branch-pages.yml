@@ -99,6 +99,13 @@ jobs:
       - name: Controleer routes op het eigen domein
         run: python3 scripts/smoke-preview.py _site /
 
+      - name: Blokkeer publicatie bij SEO-regressies
+        run: |
+          python3 scripts/check-seo.py _site
+          python3 scripts/test-seo-fixtures.py
+          python3 scripts/check-search-content.py _site
+          node scripts/check-live-seo.mjs --self-test
+
       - name: Publiceer gecontroleerde bestanden naar gh-pages
         run: |
           printf '%s\n' www.jmbetonservice.nl > _site/CNAME
