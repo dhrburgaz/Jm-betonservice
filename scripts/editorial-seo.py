@@ -139,3 +139,45 @@ for page in sorted(root.rglob("*.html")):
     count += 1
 assert count >= 20
 print(f"Business identity verified on {count} HTML pages; local metadata and business JSON-LD generated.")
+
+# Use existing service URLs. Give each page a distinct search intent and a useful
+# next step; work-archive photos are not presented as verified local case studies.
+service_detail = {
+    "gietvloeren": (
+        "Gietvloer laten leggen in Dordrecht",
+        "Een gietvloer op uw bestaande ondergrond",
+        "Wilt u een bestaande vloer laten afwerken? Geef bij uw aanvraag door wat er nu ligt, hoeveel vierkante meter het is en of er vloerverwarming is. Vermeld het ook als er scheuren, hoogteverschillen of oude lijmresten zichtbaar zijn. Dat helpt om het voorwerk mee te nemen in de offerte.",
+        "Gietvloer aanvragen",
+    ),
+    "betonreparatie": (
+        "Betonreparatie in Dordrecht",
+        "Betonrot of afbrokkelend beton laten beoordelen",
+        "Ziet u roestsporen, loslatend beton of blootliggende wapening? Dat kan op betonschade wijzen, maar een foto alleen bewijst de oorzaak niet. Stuur voor een eerste beoordeling zowel een overzichtsfoto als een detailfoto. Noteer waar de plek zit, wanneer u de schade opmerkte en of er vocht bij komt. Blijf bij loshangende delen of direct gevaar op afstand.",
+        "Betonschade voorleggen",
+    ),
+    "balkoncoatings": (
+        "Balkonrenovatie en balkoncoating in Dordrecht",
+        "Een balkonvloer renoveren: afwerking of eerst herstel?",
+        "Bij een versleten afwerklaag is de vraag of de ondergrond nog vast en geschikt is. Brokkelt ook het beton af, blijft er water staan of lekt het bij de gevel? Stuur een foto van de vloer, de randen en de afvoer. Zit het balkon bij een appartement? Controleer dan eerst bij de VvE wie verantwoordelijk is voor de constructie en de afwerking.",
+        "Balkonwerk aanvragen",
+    ),
+}
+for slug, (heading, detail_heading, explanation, call_to_action) in service_detail.items():
+    page = root / "diensten" / slug / "index.html"
+    source = page.read_text(encoding="utf-8")
+    source, n = re.subn(r'(<h1 id="page-title">).*?(</h1>)',
+                       lambda m: m[1] + html.escape(heading) + m[2], source, count=1)
+    assert n == 1, slug
+    anchor = '<section class="section section--tight" aria-labelledby="gal-title">'
+    assert source.count(anchor) == 1, slug
+    detail = (
+        '<section class="section section--tight" aria-labelledby="jm-service-details">'
+        '<div class="container">'
+        f'<h2 id="jm-service-details">{html.escape(detail_heading)}</h2>'
+        f'<p>{html.escape(explanation)}</p>'
+        f'<p><a href="/contact/">{html.escape(call_to_action)}</a></p>'
+        '</div></section>'
+    )
+    source = source.replace(anchor, detail + anchor, 1)
+    page.write_text(source, encoding="utf-8")
+print("Local service content verified on three existing service pages.")
