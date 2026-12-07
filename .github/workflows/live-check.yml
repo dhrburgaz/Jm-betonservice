@@ -16,3 +16,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Controleer HTTPS, pagina's, CSS, JavaScript en afbeeldingen
         run: python3 scripts/check-live.py
+      - name: Controleer live canonicals, noindex en inhoud van PR 9
+        run: node scripts/check-live-seo.mjs
