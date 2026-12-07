@@ -1,0 +1,50 @@
+"""Check the generated search content, service links and factual breadcrumb schema."""
+from pathlib import Path
+import html
+import json
+import re
+import sys
+from urllib.parse import urlsplit
+from xml.etree import ElementTree as ET
+
+root = Path(sys.argv[1])
+origin = "https://www.jmbetonservice.nl"
+urls = {n.text for n in ET.parse(root / "sitemap.xml").findall(".//{*}loc")}
+checked = 0
+
+def read(path):
+    return (root / path.lstrip("/") / "index.html").read_text(encoding="utf-8")
+
+for url in sorted(urls):
+    path = urlsplit(url).path
+    source = read(path)
+    nav = re.search(r'<nav class="breadcrumbs"[^>]*>.*?</nav>', source, re.S)
+    scripts = re.findall(r'<script type="application/ld\+json" id="jm-breadcrumb-schema">(.*?)</script>', source, re.S)
+    assert len(scripts) == int(bool(nav) and path != "/"), path
+    if not scripts:
+        continue
+    data = json.loads(scripts[0])
+    assert data["@type"] == "BreadcrumbList", path
+    visible = re.findall(r'<li><a href="(/[^"]*)">([^<]+)</a></li>', nav[0])
+    current = re.search(r'<span aria-current="page">([^<]+)</span>', nav[0])
+    assert current and visible, path
+    expected = [(origin + href, html.unescape(label)) for href, label in visible] + [(url, html.unescape(current[1]))]
+    items = data["itemListElement"]
+    assert [(entry["item"], entry["name"]) for entry in items] == expected, path
+    assert [entry["position"] for entry in items] == list(range(1, len(items) + 1)), path
+    assert all(entry["item"] in urls and entry["@type"] == "ListItem" for entry in items), path
+    checked += 1
+
+assert checked >= 12, f"Unexpected breadcrumb coverage: {checked}"
+for path, block_id, destination in [
+    ("/bedrijven/", "jm-bedrijfsvloer-planning", "/diensten/epoxyvloeren/"),
+    ("/diensten/injectiewerk-vochtproblemen/", "jm-scheuronderzoek", "/diensten/betonreparatie/"),
+]:
+    found = re.findall(fr'<section[^>]*aria-labelledby="{block_id}"[^>]*>(.*?)</section>', read(path), re.S)
+    assert len(found) == 1 and f'id="{block_id}"' in found[0], path
+    assert f'href="{destination}"' in found[0] and 'href="/contact/"' in found[0], path
+contact = read("/contact/")
+assert "08:00–17:00" in contact and "geen bezoekadres" in contact
+print(f"Search content PASS: two decision paths, contact details and {checked} breadcrumb trails.")
+assert 'href="/diensten/betonreparatie/">Betonreparatie in Dordrecht<span' in read("/")
+assert 'href="/diensten/betonreparatie/">betonherstel en betonrot</a>' in read("/projecten/")

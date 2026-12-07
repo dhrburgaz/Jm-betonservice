@@ -237,3 +237,84 @@ for route, (intro, links) in guide_paths.items():
     source = source.replace(anchor, anchor + f"<p>{html.escape(intro)}{first} en {second}.</p>", 1)
     page.write_text(source, encoding="utf-8")
 print("Expanded search-intent coverage: six service pages and three advice pages.")
+
+# Distinguish the existing service and comparison routes, without claiming
+# installation times, prices or a repair method before inspecting a project.
+ordered_edits = {
+    "bedrijven/index.html": (
+        '<section class="section section--sand" aria-labelledby="belangrijk-title">',
+        '<section class="section section--tight" aria-labelledby="jm-bedrijfsvloer-planning">'
+        '<div class="container"><h2 id="jm-bedrijfsvloer-planning">Een nieuwe vloer terwijl uw bedrijf draait</h2>'
+        '<p>Geef bij uw aanvraag aan wanneer de ruimte leeg kan zijn en vanaf wanneer u ze weer nodig hebt. '
+        'Vermeld het zwaarste verkeer op de vloer, zoals een personenauto, palletwagen of voertuigen met een hogere belasting, '
+        'en laat weten of er olie, water of schoonmaakmiddelen op de vloer komen. Zo kunnen we bespreken '
+        'welke afwerking past en wanneer de vloer weer gebruikt kan worden.</p>'
+        '<p>Lees ook over <a href="/diensten/epoxyvloeren/">epoxyvloeren voor garages en werkplaatsen</a> '
+        'en <a href="/diensten/vloercoatings/">een coating op een bestaande vloer</a>. '
+        '<a href="/contact/">Vraag advies over uw bedrijfsvloer</a>.</p></div></section>'),
+    "diensten/injectiewerk-vochtproblemen/index.html": (
+        '<section class="section section--soft" aria-labelledby="faq-title">',
+        '<section class="section section--tight" aria-labelledby="jm-scheuronderzoek">'
+        '<div class="container"><h2 id="jm-scheuronderzoek">Wanneer is scheurinjectie het overwegen waard?</h2>'
+        '<p>Injectiewerk kan bij sommige scheuren passen, maar bijvoorbeeld vocht langs een aansluiting '
+        'en een bewegende scheur vragen een andere beoordeling. Meld of de plek vooral na regen nat wordt, '
+        'of de scheur zichtbaar verandert en of eerder herstel loslaat. Bij twijfel over de constructie '
+        'is eerst een deskundige beoordeling nodig.</p>'
+        '<p>Is er ook beton afgebrokkeld? Lees dan over <a href="/diensten/betonreparatie/">betonreparatie</a>. '
+        '<a href="/contact/">Leg uw situatie voor</a> voor een eerste beoordeling.</p></div></section>'),
+}
+for rel, (anchor, block) in ordered_edits.items():
+    page = root / rel
+    source = page.read_text(encoding="utf-8")
+    assert source.count(anchor) == 1, rel
+    page.write_text(source.replace(anchor, block + anchor, 1), encoding="utf-8")
+
+contact = root / "contact/index.html"
+source = contact.read_text(encoding="utf-8")
+assert source.count(contact_details) == 1
+reachability = (
+    '<p class="contact-meta"><strong>Bereikbaar:</strong> maandag t/m zaterdag 08:00–17:00. '
+    'Zondag gesloten. Wij werken op locatie bij de klant; het bedrijfsadres is geen bezoekadres.</p>'
+)
+contact.write_text(source.replace(contact_details, reachability + contact_details, 1), encoding="utf-8")
+
+# Use the already visible breadcrumb hierarchy, not additional landing pages.
+for page in sorted(root.rglob("index.html")):
+    rel = page.relative_to(root).as_posix()
+    if rel in {"index.html", "bedankt/index.html"}:
+        continue
+    source = page.read_text(encoding="utf-8")
+    nav = re.search(r'<nav class="breadcrumbs"[^>]*>.*?</nav>', source, re.S)
+    if not nav:
+        continue
+    links = re.findall(r'<li><a href="(/[^"]*)">([^<]+)</a></li>', nav[0])
+    current = re.search(r'<span aria-current="page">([^<]+)</span>', nav[0])
+    assert links and current, rel
+    route = "/" + rel.removesuffix("index.html")
+    elements = [
+        {"@type": "ListItem", "position": position, "name": html.unescape(name),
+         "item": origin.rstrip("/") + path}
+        for position, (path, name) in enumerate(links + [(route, current[1])], 1)
+    ]
+    markup = json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList",
+                         "itemListElement": elements}, ensure_ascii=False).replace("<", "\\u003c")
+    assert source.count("</head>") == 1
+    page.write_text(source.replace("</head>", '<script type="application/ld+json" id="jm-breadcrumb-schema">'
+                                   + markup + "</script></head>", 1), encoding="utf-8")
+
+# Make the contextual links to the local concrete-repair page descriptive.
+home = root / "index.html"
+source = home.read_text(encoding="utf-8")
+link_label = 'href="/diensten/betonreparatie/">Bekijk betonreparatie<span'
+assert source.count(link_label) == 1
+home.write_text(source.replace(link_label,
+    'href="/diensten/betonreparatie/">Betonreparatie in Dordrecht<span', 1), encoding="utf-8")
+
+gallery = root / "projecten/index.html"
+source = gallery.read_text(encoding="utf-8")
+link_tail = '<a href="/diensten/balkoncoatings/">balkonrenovatie en balkoncoatings</a>.</p>'
+assert source.count(link_tail) == 1
+gallery.write_text(source.replace(link_tail,
+    '<a href="/diensten/balkoncoatings/">balkonrenovatie en balkoncoatings</a>. '
+    'Ziet u beschadigd beton? Lees over <a href="/diensten/betonreparatie/">betonherstel en betonrot</a>.</p>', 1),
+    encoding="utf-8")
