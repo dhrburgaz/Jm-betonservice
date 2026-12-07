@@ -112,6 +112,18 @@ for page in sorted(root.rglob("*.html")):
             attr = "property" if key.startswith("og:") else "name"
             source, n = re.subn(fr'<meta {attr}="{key}" content="[^"]*">', lambda m: f'<meta {attr}="{key}" content="{value}">', source, count=1)
             assert n == 1, (rel, key)
+    # Visible service-specific guidance, not hidden keyword stuffing.
+    local_guidance = {
+        "diensten/betonreparatie/index.html": ("Betonreparatie in Dordrecht", "Ziet u scheuren, afbrokkelende betonranden of roestplekken? Stuur foto's van de schade en vermeld waar het beton zich bevindt. Zo kunnen we bespreken welke beoordeling en herstelwerkzaamheden nodig zijn."),
+        "diensten/balkoncoatings/index.html": ("Balkonreparatie en balkonrenovatie in Dordrecht", "Heeft uw balkon beschadigde randen, een versleten coating of scheuren? Beschrijf de huidige afwerking en eventuele vochtproblemen. Bij mogelijke constructieve schade is deskundige beoordeling nodig voordat een nieuwe coating wordt aangebracht."),
+        "bedrijven/index.html": ("Epoxyvloeren voor bedrijven in Dordrecht", "Bij de keuze van een bedrijfsvloer spelen verkeersbelasting, vocht, reiniging en de bestaande ondergrond een rol. Bespreek het gebruik van uw garage of werkplaats voordat u een vloerafwerking kiest."),
+        "diensten/gietvloeren/index.html": ("Gietvloer laten aanbrengen in Dordrecht", "Vermeld het aantal vierkante meters, de bestaande vloer en het gewenste gebruik van de ruimte. Deze informatie helpt bij het bespreken van de voorbereiding en afwerking.")
+    }
+    if rel in local_guidance:
+        heading, paragraph = local_guidance[rel]
+        assert source.count("</main>") == 1, f"Missing main content: {rel}"
+        block = '<section aria-label="' + html.escape(heading) + '"><h2>' + html.escape(heading) + '</h2><p>' + html.escape(paragraph) + '</p><p><a href="/contact/">Vraag advies of een offerte aan</a></p></section>'
+        source = source.replace("</main>", block + "</main>", 1)
     if rel == "index.html":
         schema = json.dumps(business, ensure_ascii=False)
         assert json.loads(schema)["address"]["postalCode"] == "3317 BD"
