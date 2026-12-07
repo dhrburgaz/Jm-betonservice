@@ -52,7 +52,7 @@ export async function handle(req,env,fetcher=fetch){
   for(const [field,file] of form.entries()){
    if(typeof file==="string")continue;
    if(!file.size&&file.name==="")continue;
-   if(field!=="jm-fotos"||files.length>=5||!file.size)return reply({error:"Maximaal 5 geldige foto's"},400);
+   if(field!=="attachment"||files.length>=5||!file.size)return reply({error:"Maximaal 5 geldige foto's"},400);
    size+=file.size;if(size>MAX)return reply({error:"Foto's samen maximaal 4 MB"},413);
    const b=new Uint8Array(await file.arrayBuffer());if(!signature(b,file.type))return reply({error:"Gebruik JPG, PNG of WebP"},400);
    const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
