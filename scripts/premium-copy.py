@@ -39,3 +39,42 @@ for page in sorted(root.rglob("*.html")):
     assert 'id="jm-desktop-design"' not in source, page
     page.write_text(source.replace("</head>", desktop_css + "</head>", 1), encoding="utf-8")
 print("Desktop design layer applied; breakpoint 1200px")
+
+# Concrete repair has a different quote basis than floor installations.
+# Keep the existing service URL and reuse the existing price/FAQ components.
+repair = root / "diensten/betonreparatie/index.html"
+source = repair.read_text(encoding="utf-8")
+lead = ('Scheuren, afbrokkelend beton en beschadigde randen verdienen een gerichte aanpak. '
+        'JM Betonservice kijkt naar de aard en oorzaak van de schade voordat de herstelwerkzaamheden worden bepaald.')
+lead_new = (
+    'Beton laten herstellen in Dordrecht of de Drechtsteden? Ziet u scheuren, roestsporen of afbrokkelend beton '
+    'aan bijvoorbeeld een balkonrand of vloer? JM Betonservice kijkt eerst naar de oorzaak en de omvang van de schade.'
+)
+assert source.count(lead) == 1
+source = source.replace(lead, lead_new, 1)
+price_old = '<h2 id="price-title">Wat bepaalt de prijs?</h2>'
+price_new = '<h2 id="price-title">Wat kost betonreparatie?</h2>'
+assert source.count(price_old) == 1
+source = source.replace(price_old, price_new, 1)
+lo = source.index(price_new)
+hi = source.index('</section>', lo)
+price = source[lo:hi]
+checklist = (
+    '<ul class="checklist"><li>Het aantal en de grootte van de beschadigde plekken</li>'
+    '<li>De diepte van de schade en de staat van de wapening</li>'
+    '<li>De hoogte en bereikbaarheid van de plek</li>'
+    '<li>Onderzoek, voorbereiding en benodigde afwerking</li></ul>'
+)
+price, n = re.subn(r'<ul class="checklist">.*?</ul>', lambda _: checklist, price, count=1)
+assert n == 1
+source = source[:lo] + price + source[hi:]
+
+faq_anchor = '<details><summary>Kan ik beschadigd beton zomaar overschilderen?</summary>'
+faq = (
+    '<details><summary>Betonrot aan een balkonrand: met wie neem ik contact op?</summary>'
+    '<p class="faq__a">Meld schade aan een gemeenschappelijk balkon of gevel eerst bij de VvE of beheerder. '
+    'Heeft u losse, vallende delen of vermoedt u constructieve schade, houd afstand en laat het deskundig beoordelen. '
+    'Lees ook wanneer <a href="/diensten/balkoncoatings/">balkonrenovatie of een nieuwe afwerking</a> aan de orde is.</p></details>'
+)
+assert source.count(faq_anchor) == 1
+repair.write_text(source.replace(faq_anchor, faq + faq_anchor, 1), encoding="utf-8")
