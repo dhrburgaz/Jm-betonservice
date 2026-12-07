@@ -39,3 +39,5 @@ for page in sorted(root.rglob("*.html")):
     assert 'id="jm-desktop-design"' not in source, page
     page.write_text(source.replace("</head>", desktop_css + "</head>", 1), encoding="utf-8")
 print("Desktop design layer applied; breakpoint 1200px")
+
+# Release 2026-12-07: publish approved PR #9 via existing gh-pages workflow.
