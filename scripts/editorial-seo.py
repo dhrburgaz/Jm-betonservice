@@ -85,7 +85,7 @@ local_meta = {
         "Vloerafwerking voor garages, werkplaatsen en bedrijfsruimtes. JM Betonservice uit Dordrecht adviseert over belasting, voorbereiding en onderhoud."),
     "projecten/index.html": ("Werkfoto’s en vloerprojecten | JM Betonservice",
         "Bekijk werkfoto’s van JM Betonservice: vloerafwerking, balkonwerk en voorbereiding van de ondergrond. Bespreek uw eigen project en vraag een offerte aan."),
-    "index.html": ("Gietvloeren & betonreparatie Dordrecht | JM Betonservice",
+    "index.html": ("JM Betonservice Dordrecht | Gietvloeren & betonreparatie",
         "JM Betonservice in Dordrecht: gietvloeren, balkonrenovatie en betonreparatie in Zuid-Holland, Zeeland en regio Amsterdam. Vraag uw offerte aan."),
     "contact/index.html": ("Contact & offerte | JM Betonservice Dordrecht",
         "Contact met JM Betonservice in Dordrecht voor gietvloeren, balkonrenovatie en betonreparatie. Bel 06 48 38 11 64 of mail info@jmbetonservice.nl."),
@@ -101,6 +101,12 @@ for page in sorted(root.rglob("*.html")):
     if rel == "contact/index.html":
         assert source.count(contact_anchor) == 1, "Contact address insertion point changed"
         source = source.replace(contact_anchor, contact_details, 1)
+    if rel == "projecten/index.html":
+        gallery_heading = '<h2 id="cta-title">Ook een vloer of balkon aanpakken?</h2>'
+        assert source.count(gallery_heading) == 1, "Gallery service link insertion point changed"
+        source = source.replace(gallery_heading, gallery_heading +
+            '<p>Meer weten over de werkzaamheden? Bekijk onze <a href="/diensten/gietvloeren/">gietvloeren</a> en '
+            '<a href="/diensten/balkoncoatings/">balkonrenovatie en balkoncoatings</a>.</p>', 1)
     if rel == "privacy/index.html":
         assert source.count(privacy_anchor) == 1, "Privacy identity insertion point changed"
         source = source.replace(privacy_anchor, privacy_details, 1)
@@ -113,6 +119,17 @@ for page in sorted(root.rglob("*.html")):
             source, n = re.subn(fr'<meta {attr}="{key}" content="[^"]*">', lambda m: f'<meta {attr}="{key}" content="{value}">', source, count=1)
             assert n == 1, (rel, key)
     if rel == "index.html":
+        hero_label = '<p class="eyebrow eyebrow--light">Gietvloeren · Balkonafwerking · Betonreparatie</p>'
+        assert source.count(hero_label) == 1, "Homepage brand insertion point changed"
+        source = source.replace(hero_label, '<p class="eyebrow eyebrow--light">JM Betonservice · Dordrecht</p>', 1)
+        website_schema = json.dumps({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "JM Betonservice",
+            "url": origin,
+        }, ensure_ascii=False)
+        assert "</head>" in source and 'id="jm-website-schema"' not in source
+        source = source.replace("</head>", '<script type="application/ld+json" id="jm-website-schema">' + website_schema + "</script></head>", 1)
         schema = json.dumps(business, ensure_ascii=False)
         assert json.loads(schema)["address"]["postalCode"] == "3317 BD"
         assert 'id="jm-business-schema"' not in source
