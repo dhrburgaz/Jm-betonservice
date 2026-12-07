@@ -14,3 +14,28 @@ for rel,pairs in edits.items():
         total+=count
     p.write_text(s,encoding="utf-8")
 print(f"Premium positioning: {total} text replacements on {len(edits)} pages")
+
+
+# Desktop-only design layer; mobile styles and existing navigation remain intact.
+desktop_css = """<style id="jm-desktop-design">
+@media (min-width:1200px){
+body{font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.65;color:#24272b;background:#f7f7f5}
+main{background:#fff}
+main h1,main h2,main h3{font-family:Arial,Helvetica,sans-serif;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
+main h1{font-size:clamp(44px,4.1vw,68px);font-weight:750}
+main h2{font-size:clamp(30px,2.7vw,44px);font-weight:700}
+main h3{font-size:23px;font-weight:700}
+main p{line-height:1.7;max-width:72ch}
+main section{scroll-margin-top:110px}
+.primary-nav a{font-size:15px;font-weight:600;letter-spacing:0}
+main img{max-width:100%;object-fit:cover}
+main a:focus-visible,.primary-nav a:focus-visible{outline:3px solid #b91c1c;outline-offset:4px}
+.site-footer{font-size:15px;line-height:1.65}
+}
+</style>"""
+for page in sorted(root.rglob("*.html")):
+    source = page.read_text(encoding="utf-8")
+    assert source.count("</head>") == 1, page
+    assert 'id="jm-desktop-design"' not in source, page
+    page.write_text(source.replace("</head>", desktop_css + "</head>", 1), encoding="utf-8")
+print("Desktop design layer applied; breakpoint 1200px")
