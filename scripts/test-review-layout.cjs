@@ -34,5 +34,37 @@ const { chromium } = require("playwright");
       }
       await page.close();
     }
+
+    for (const [width,height] of [[320,740],[390,844],[430,932],[768,1024],[1366,768],[1920,1080]]) {
+      const page = await browser.newPage({ viewport: { width,height }, isMobile:width<=430, hasTouch:width<=430 });
+      await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+      const response=await page.goto(origin+"/",{waitUntil:"load"});
+      assert.equal(response.status(),200);
+      assert.equal(await page.locator("h1").count(),1);
+      assert.match(await page.locator("#hero-title").innerText(),/Vakmanschap/);
+      assert.equal(await page.locator(".hero__bg[data-photo='F44']").count(),1);
+      assert(await page.locator(".hero__bg img").evaluate(e=>e.complete&&e.naturalWidth>0));
+      assert.equal(await page.locator(".jm-credentials li").count(),5);
+      assert.match(await page.locator(".jm-credentials").innerText(),/VCA/);
+      assert.equal(await page.locator(".jm-audience-grid article").count(),3);
+      assert.equal(await page.locator(".hero__copy a[href='/contact/']").count(),1);
+      assert.equal(await page.locator(".hero__copy a[href='/projecten/']").count(),1);
+      for(const selector of ["#hero-title",".hero__copy",".jm-credentials",".jm-audience-grid",".duo__projects"]){
+        const el=page.locator(selector);
+        const box=await el.boundingBox();
+        assert(box && box.x>=-1 && box.x+box.width<=width+1,selector+" overflow at "+width);
+        assert(await el.evaluate(e=>e.scrollWidth<=Math.ceil(e.getBoundingClientRect().width)+1),selector+" inner overflow at "+width);
+      }
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"page overflow "+width);
+      await page.locator(".duo__projects").scrollIntoViewIfNeeded();
+      for(const img of await page.locator(".duo__projects img").all()){
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(e=>e.decode());
+        assert(await img.evaluate(e=>e.naturalWidth>0));
+      }
+      console.log("JM Architectural",width,height,"OK");
+      await page.close();
+    }
+
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });
