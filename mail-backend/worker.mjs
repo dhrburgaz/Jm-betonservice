@@ -67,4 +67,4 @@ export async function handle(req,env,fetcher=fetch){
   return reply({accepted:true,ref,confirmationAccepted:confirmation});
  }catch{return reply({error:"Verzending kon niet worden bevestigd. Neem telefonisch contact op als u twijfelt."},502);}
 }
-export default {fetch:handle};
+export default {fetch(request,env){return handle(request,env);}};
