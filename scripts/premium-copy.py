@@ -40,6 +40,108 @@ for page in sorted(root.rglob("*.html")):
     page.write_text(source.replace("</head>", desktop_css + "</head>", 1), encoding="utf-8")
 print("Desktop design layer applied; breakpoint 1200px")
 
+# Release 2026-12-07: publish approved PR #9 via existing gh-pages workflow.
+
+
+# JM Architectural: owner-approved visual direction, existing work archive,
+# confirmed-by-owner experience and certification claims (documents to be checked).
+# Preserve existing pages, contact flow, SEO metadata, scripts and navigation.
+home = root / "index.html"
+s = home.read_text(encoding="utf-8")
+def once(old, new):
+    global s
+    if s.count(old) != 1:
+        raise RuntimeError("Architect layout anchor changed: " + old[:100])
+    s = s.replace(old, new, 1)
+
+# Existing F44 work photo (verified against the original archive). Use the
+# already available responsive exports, not generated or stock images.
+photo = re.search(r'<figure\b[^>]*data-photo="F44"[^>]*>.*?</figure>', s, re.S)
+assert photo, "F44 gallery source missing"
+picture = re.search(r'<picture>.*?</picture>', photo.group(), re.S).group()
+for ext, extra in {
+    "avif": " /_astro/F44.Bj6UtQBE_xp5Tb.avif 1200w, /_astro/F44.Bj6UtQBE_ZaOaEF.avif 1600w",
+    "webp": " /_astro/F44.Bj6UtQBE_Z2fzwlc.webp 1200w, /_astro/F44.Bj6UtQBE_ZCf9yt.webp 1600w",
+    "jpeg": " /_astro/F44.Bj6UtQBE_Z130GMv.jpeg 1200w, /_astro/F44.Bj6UtQBE_1a3vOk.jpeg 1600w",
+}.items():
+    for url in re.findall(r'(/_astro/[^ ,]+)', extra):
+        assert (root / url.lstrip("/")).is_file(), url
+    picture = re.sub(r'(srcset="[^"]+\.'+ext+r' 800w)(")',lambda m:m.group(1)+","+extra+m.group(2),picture,count=1)
+picture = re.sub(r'sizes="[^"]+"', 'sizes="(min-width: 1000px) 76vw, 100vw"', picture)
+picture = picture.replace('loading="lazy"', 'loading="eager"').replace('fetchpriority="auto"', 'fetchpriority="high"')
+hero = re.search(r'<figure\b[^>]*class="photo photo--fill hero__bg"[^>]*>.*?</figure>',s,re.S)
+assert hero, "Missing existing hero"
+once(hero.group(), '<figure class="photo photo--fill hero__bg" style="--pos:50% 50%;--pos-m:65% 45%" data-photo="F44"><div class="photo__frame">'+picture+'</div></figure>')
+s,n = re.subn(r'<h1 id="hero-title">.*?</h1>', '<h1 id="hero-title"><span>Vakmanschap.</span><span>Tot in de afwerking.</span></h1>',s,count=1,flags=re.S)
+assert n == 1
+once('<p class="eyebrow eyebrow--light">JM Betonservice · Dordrecht</p>', '<p class="eyebrow eyebrow--light">Beton- en vloerspecialist · Dordrecht</p>')
+s,n = re.subn(r'(<div class="hero__copy">.*?<p class="lead">).*?(</p>)',r'\g<1>Van strakke gietvloeren tot balkonafwerking en betonherstel. Een ervaren vakman voor uw woning, bedrijf of vastgoed.\g<2>',s,count=1,flags=re.S)
+assert n == 1
+s,n = re.subn(r'(<div class="hero__copy">.*?<div class="btn-row">).*?(</div></div></div></section>)',r'\g<1><a class="btn btn--primary" href="/contact/">Bespreek uw project <span aria-hidden="true">↗</span></a><a class="btn btn--outline-light" href="/projecten/">Bekijk ons werk <span aria-hidden="true">↗</span></a><a class="jm-hero-phone" href="tel:+31648381164">Bel 06 48 38 11 64</a>\g<2>',s,count=1,flags=re.S)
+assert n == 1
+once('</div></div></section><section class="trust"', '</div></div><div class="jm-hero-caption"><small>Uit ons eigen werkarchief</small><strong>Vloerafwerking</strong></div></section><section class="trust"')
+s,n = re.subn(r'(<section class="trust" aria-label="Kerngegevens"><div class="container">)<ul>.*?</ul>',r'\g<1><ul class="jm-credentials"><li><div><small>Kwaliteit</small><strong>die telt.</strong></div></li><li><div><strong>16<span>+</span></strong><small>Jaar praktijkervaring</small></div></li><li><div><strong>VCA<span aria-hidden="true"> ✓</span></strong><small>Gecertificeerd</small></div></li><li><div><strong>Vakmanschap<span aria-hidden="true"> ✓</span></strong><small>Gecertificeerd</small></div></li><li><div><strong>Dordrecht</strong><small>En omgeving</small></div></li></ul>',s,count=1,flags=re.S)
+assert n == 1
+# Existing service cards and links are retained. The audience paths are
+# descriptive links to existing pages, not fabricated VvE references.
+audience = '''<section class="jm-audience section" aria-labelledby="jm-audience-title"><div class="container"><p class="eyebrow">Voor uw situatie</p><h2 id="jm-audience-title">Een passende aanpak voor ieder project.</h2><div class="jm-audience-grid"><article><small>01 / WONEN</small><h3>Particulieren</h3><p>Een nieuwe vloer, balkonafwerking of herstel van beschadigd beton. Bespreek de ondergrond en de gewenste afwerking.</p><a class="text-link" href="/contact/?doelgroep=particulier">Bespreek uw woningproject →</a></article><article><small>02 / VASTGOED</small><h3>VvE’s en beheerders</h3><p>Leg de situatie, bereikbaarheid en eventuele betonschade voor. Bespreek wie verantwoordelijk is voor de constructie en afwerking.</p><a class="text-link" href="/diensten/balkoncoatings/">Bekijk balkonrenovatie →</a></article><article><small>03 / ZAKELIJK</small><h3>Bedrijven en aannemers</h3><p>Vloerafwerking en betonwerk afgestemd op gebruik, belasting en planning. Bespreek uw technische wensen.</p><a class="text-link" href="/bedrijven/">Bekijk zakelijke mogelijkheden →</a></article></div></div></section>'''
+once('<section class="section section--steps" id="werkwijze"',audience+'<section class="section section--steps" id="werkwijze"')
+# Showcase the existing gallery before FAQ and keep all existing image links,
+# filtering, JavaScript and FAQ markup intact.
+once('<h2>Projecten in beeld</h2>','<h2>Ons werk. In beeld.</h2>')
+# Use clear text for certifications; no unverified badge, registration number,
+# company-versus-person certificate level, review scores or project counts.
+css = """<style id="jm-architect-design">
+#main .hero{min-height:0;background:#181919;display:flex;align-items:center}
+#main .hero:before{background:linear-gradient(90deg,#181919 0%,#181919f5 29%,#181919b8 45%,#1819191a 73%,#1819190a 100%)}
+#main .hero__bg{left:30%}
+#main .hero__bg img{filter:none;object-position:50% 50%}
+#main .hero__inner{padding-block:clamp(50px,5vw,100px)}
+#main .hero__copy{max-width:760px;position:relative}
+#main .hero h1{font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:clamp(42px,5.3vw,82px);letter-spacing:-.052em;line-height:1.04;max-width:none;text-wrap:initial}
+#main .hero h1 span{display:block}
+#main .hero h1:after{content:"";display:block;width:180px;max-width:46%;height:4px;background:#b51222;margin:22px 0}
+#main .hero .lead{max-width:43ch;font-size:clamp(16px,1.35vw,20px);line-height:1.55;color:#f0eeee;margin-top:0}
+#main .hero .btn-row{gap:12px;flex-wrap:wrap}
+#main .hero .btn{min-height:54px;border-radius:2px;font-weight:700}
+#main .hero .btn--primary{background:#b51222;color:white}
+.jm-hero-phone{color:white;text-decoration:underline;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+.jm-hero-caption{position:absolute;right:5%;bottom:32px;padding:13px 20px;background:#181919e8;border-left:3px solid #b51222;color:#fff}
+.jm-hero-caption small,.jm-hero-caption strong{display:block}.jm-hero-caption small{letter-spacing:.11em;text-transform:uppercase;font-size:10px;color:#ddd}.jm-hero-caption strong{font-size:18px}
+#main .trust{background:#fff;color:#181919}
+#main .trust .jm-credentials{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:24px 0}
+#main .trust .jm-credentials li{min-width:0;display:block;text-align:left;padding:0 16px}
+#main .trust .jm-credentials li:first-child{padding-left:0}
+.jm-credentials strong,.jm-credentials small{display:block}
+.jm-credentials strong{font-family:Arial,Helvetica,sans-serif;font-size:clamp(20px,2vw,29px);font-weight:800;letter-spacing:-.04em;line-height:1.2;overflow-wrap:anywhere}
+.jm-credentials strong span{color:#b51222;font-size:.72em}
+.jm-credentials small{font-size:13px;color:#575757;line-height:1.35;margin-top:6px}
+.jm-credentials li:first-child small{color:#b51222;text-transform:uppercase;font-weight:700;letter-spacing:.1em}
+#main #diensten .card__media .photo__frame{aspect-ratio:16/10}
+#main #diensten .card{border-radius:3px}
+#main #diensten .card__body{padding:clamp(15px,2vw,27px)}
+#main #diensten .card h3{font-weight:750}
+.jm-audience{background:#f5f3f0}
+.jm-audience-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:25px}
+.jm-audience-grid article{min-width:0;background:white;border-top:3px solid #b51222;padding:clamp(20px,3vw,36px)}
+.jm-audience-grid small{font-size:11px;letter-spacing:.1em;color:#a51220;font-weight:700}
+.jm-audience-grid h3{margin:12px 0;font-size:23px}
+.jm-audience-grid p{margin-bottom:18px}
+#main .duo{grid-template-columns:minmax(0,1fr);gap:50px}
+#main .duo__projects .lead{display:block;max-width:65ch}
+#main .duo__projects .gallery__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#main .duo__projects .gallery__item .photo__frame{aspect-ratio:16/10}
+#main .duo__faq{max-width:960px;width:100%;margin-inline:auto}
+#main a:focus-visible,#main button:focus-visible{outline:3px solid #b51222;outline-offset:3px}
+@media(min-width:1000px){#main .hero{min-height:clamp(495px,40vw,700px)}#main .hero>.container{width:min(90%,1500px)}}
+@media(max-width:999px){#main .hero__bg{left:0}#main .hero:before{background:linear-gradient(90deg,#181919f5,#18191985 75%,#18191955)}.jm-hero-caption{display:none}#main .trust .jm-credentials{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#main .trust .jm-credentials li{padding:0 12px;border-left:0}#main .trust .jm-credentials li:first-child{grid-column:1/-1;padding:0 12px}.jm-audience-grid{grid-template-columns:1fr}}
+@media(max-width:600px){#main .hero{display:block}#main .hero__bg{inset:0 0 auto;height:235px;position:absolute}#main .hero__bg .photo__frame{height:100%}#main .hero:before{background:linear-gradient(180deg,transparent 65px,#181919 235px)}#main .hero__inner{padding-top:205px;padding-bottom:30px}#main .hero h1{font-size:clamp(32px,9vw,44px);letter-spacing:-.045em}#main .hero h1:after{margin:16px 0;width:95px}#main .hero .lead{font-size:16px}#main .hero .btn-row{display:flex;flex-direction:column;align-items:stretch}#main .hero .btn{width:100%;justify-content:center}.jm-hero-phone{justify-content:center}#main .trust .jm-credentials{padding:18px 0;gap:14px}#main .trust .jm-credentials li{padding:0 6px}#main .trust .jm-credentials li:first-child{padding:0 6px} .jm-credentials strong{font-size:21px} .jm-credentials small{font-size:12px}#main .duo__projects .gallery__grid{gap:8px}#main #diensten .card__media .photo__frame{aspect-ratio:4/3}}
+</style>"""
+assert 'id="jm-architect-design"' not in s
+once("</head>",css+"</head>")
+home.write_text(s,encoding="utf-8")
+print("JM Architectural homepage applied: F44 archive image, credentials, audience routes, portfolio, responsive layout.")
+
 # Concrete repair has a different quote basis than floor installations.
 # Keep the existing service URL and reuse the existing price/FAQ components.
 repair = root / "diensten/betonreparatie/index.html"
