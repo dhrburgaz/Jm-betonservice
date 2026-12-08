@@ -766,3 +766,92 @@ page_node = ET.SubElement(sitemap.getroot(), f"{{{sitemap_ns}}}url")
 ET.SubElement(page_node, f"{{{sitemap_ns}}}loc").text = vve_url
 sitemap.write(sitemap_path, encoding="utf-8", xml_declaration=True)
 print("JM VvE route: one indexable page, downloadable inventory, four links and service-specific quote routes.")
+
+# Distinguish an offer from a comparison guide, and a single property from a VvE request.
+# Keyword variants stay on their relevant canonical page, not copied city pages.
+search_framing = {
+    "/diensten/": (
+        "Vloeren, balkonwerk en betonherstel in Dordrecht | JM Betonservice",
+        "Kies betonreparatie, balkonrenovatie of een nieuwe vloer in Dordrecht. Bekijk per situatie welke dienst en welke uitleg bij uw aanvraag passen.",
+    ),
+    "/diensten/betonreparatie/": (
+        "Betonrot en betonreparatie in Dordrecht | JM Betonservice",
+        "Betonrot aan een balkonrand, trap of vloer laten herstellen in Dordrecht? Bekijk hoe JM de schade beoordeelt, wat de prijs bepaalt en welke foto’s helpen.",
+    ),
+    "/diensten/balkoncoatings/": (
+        "Balkonvloer renoveren in Dordrecht | JM Betonservice",
+        "Een betonnen balkonvloer laten renoveren of opnieuw coaten in Dordrecht? Bekijk het verschil tussen herstel en coating, de afwatering en de kostenfactoren.",
+    ),
+    "/diensten/epoxyvloeren/": (
+        "Epoxyvloer laten leggen in Dordrecht | JM Betonservice",
+        "Epoxyvloer voor uw garage, werkplaats of bedrijfsruimte in Dordrecht? Lees wat betonvoorbereiding, belasting, grip en heropening betekenen voor uw offerte.",
+    ),
+    "/tips-advies/betonrot-herkennen/": (
+        "Betonrot herkennen: drie signalen bij balkon of trap | JM Betonservice",
+        "Scheuren, roeststrepen of afbrokkelend beton? Bekijk drie geïllustreerde signalen en wat u vanaf een veilige plek kunt vastleggen voor een beoordeling.",
+    ),
+    "/tips-advies/balkonvloer-coaten/": (
+        "Balkonvloer coaten of eerst herstellen? | JM Betonservice",
+        "Loslatende coating, scheuren of plassen op uw balkonvloer? Lees welke klachten over de afwerking gaan en wanneer eerst onderzoek naar de ondergrond nodig is.",
+    ),
+    "/tips-advies/gietvloer-of-epoxyvloer/": (
+        "Gietvloer of epoxyvloer? Vergelijk opbouw en gebruik | JM Betonservice",
+        "Vergelijk een gietvloer, epoxy gietvloer en coating voor woning, garage of werkplaats: ondergrond, afwerking en hoe u offertes naast elkaar legt.",
+    ),
+}
+for route, (title, desc) in search_framing.items():
+    path = root / route.strip("/") / "index.html"
+    html = path.read_text(encoding="utf-8")
+    fields = {
+        r"<title>[^<]+</title>": f"<title>{escape(title)}</title>",
+        r'<meta name="description" content="[^"]+">': f'<meta name="description" content="{escape(desc)}">',
+        r'<meta property="og:title" content="[^"]+">': f'<meta property="og:title" content="{escape(title)}">',
+        r'<meta property="og:description" content="[^"]+">': f'<meta property="og:description" content="{escape(desc)}">',
+    }
+    for pattern, replacement in fields.items():
+        html, n = re.subn(pattern, lambda _:replacement, html)
+        assert n == 1, (route, pattern)
+    path.write_text(html, encoding="utf-8")
+
+# A short navigation block by problem, placed before the full list of eight services.
+choose = """<section class="section section--tight" aria-labelledby="jm-zoekkeuze"><div class="container">
+<h2 id="jm-zoekkeuze">Van uw situatie naar de juiste dienst</h2>
+<p>Is het beton beschadigd, is alleen de afwerking versleten of wilt u een vloer met andere eigenschappen? Begin bij het verschil; dat bepaalt welk werk u aanvraagt.</p>
+<ul class="checklist">
+<li><strong>Los beton of roestsporen:</strong> kies <a href="/diensten/betonreparatie/">betonrot laten herstellen in Dordrecht</a> voor een beoordeling of <a href="/tips-advies/betonrot-herkennen/">bekijk eerst de signalen van betonrot</a>.</li>
+<li><strong>Versleten balkonvloer:</strong> bekijk <a href="/diensten/balkoncoatings/">balkonvloer renoveren of coaten</a> voor één balkon. Voor hetzelfde werk aan meerdere woningen start u bij <a href="/voor-vve/">balkonwerk voor VvE’s en beheerders</a>.</li>
+<li><strong>Garage of werkplaats:</strong> zoek gericht naar <a href="/diensten/epoxyvloeren/">een epoxyvloer laten leggen</a>, naar <a href="/diensten/vloercoatings/">een bestaande garagevloer opnieuw coaten</a> of <a href="/tips-advies/gietvloer-of-epoxyvloer/">vergelijk de vloeropbouw voordat u kiest</a>.</li>
+</ul></div></section>"""
+hub = root / "diensten/index.html"
+html = hub.read_text(encoding="utf-8")
+start = html.index('<section class="page-hero"')
+end = html.index("</section>", start) + len("</section>")
+hub.write_text(html[:end] + choose + html[end:], encoding="utf-8")
+
+# Add distinct, actionable links from each research page to the existing price section.
+handoffs = {
+    "betonrot-herkennen": (
+        "/diensten/betonreparatie/#price-title",
+        "Bekijk wat betonrot laten repareren kost",
+        "De prijs hangt onder meer af van bereikbaarheid, diepte en toestand van de wapening.",
+    ),
+    "balkonvloer-coaten": (
+        "/diensten/balkoncoatings/#price-title",
+        "Bekijk welke kosten bij balkonrenovatie meespelen",
+        "Vergelijk niet alleen de nieuwe laag: voorbereiding, herstel en aansluitingen kunnen verschillen.",
+    ),
+    "gietvloer-of-epoxyvloer": (
+        "/diensten/epoxyvloeren/#price-title",
+        "Bekijk de kostenfactoren van een epoxyvloer voor een garage of werkplaats",
+        "Zet een offerte voor een dunne coating niet naast een offerte voor een volledig vloersysteem zonder de voorbereiding mee te tellen.",
+    ),
+}
+for name, (href, label, lead) in handoffs.items():
+    path = root / "tips-advies" / name / "index.html"
+    html = path.read_text(encoding="utf-8")
+    assert html.count("</main>") == 1 and href not in html, name
+    band = (f'<section class="section section--tight" aria-labelledby="jm-kostenpad">'
+            f'<div class="container"><h2 id="jm-kostenpad">Van uitleg naar een prijsvoorstel</h2>'
+            f'<p>{lead} <a href="{href}">{label}</a>.</p></div></section>')
+    path.write_text(html.replace("</main>", band + "</main>", 1), encoding="utf-8")
+print("JM search intent: seven distinct snippets, a service chooser and three advice-to-cost paths.")

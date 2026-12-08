@@ -228,3 +228,21 @@ assert 'href="/voor-vve/opnamekaart.txt" download' in vve
 worksheet = (root / "voor-vve/opnamekaart.txt").read_text(encoding="utf-8")
 assert "Nog onbekend / te beoordelen:" in worksheet and "geen namen van bewoners" in worksheet
 print("VvE audience page, inventory download, evidence and quote routes PASS.")
+
+chooser = read("/diensten/").split('aria-labelledby="jm-zoekkeuze"', 1)[1].split("</section>", 1)[0]
+for path in ("/diensten/betonreparatie/", "/tips-advies/betonrot-herkennen/", "/diensten/balkoncoatings/",
+             "/voor-vve/", "/diensten/epoxyvloeren/", "/diensten/vloercoatings/", "/tips-advies/gietvloer-of-epoxyvloer/"):
+    assert f'href="{path}"' in chooser and origin + path in urls, path
+for article, service, term in (
+    ("betonrot-herkennen", "betonreparatie", "Betonrot en betonreparatie in Dordrecht"),
+    ("balkonvloer-coaten", "balkoncoatings", "Balkonvloer renoveren in Dordrecht"),
+    ("gietvloer-of-epoxyvloer", "epoxyvloeren", "Epoxyvloer laten leggen in Dordrecht"),
+):
+    advisory = read(f"/tips-advies/{article}/")
+    offer = read(f"/diensten/{service}/")
+    assert advisory.count('id="jm-kostenpad"') == 1
+    assert f'href="/diensten/{service}/#price-title"' in advisory
+    assert offer.count('id="price-title"') == 1
+    assert f"<title>{term} | JM Betonservice</title>" in offer
+    assert term not in re.search(r"<title>(.*?)</title>", advisory)[1]
+print("Search framing PASS: unique intent titles, problem chooser, and three valid advice-to-price anchors.")
