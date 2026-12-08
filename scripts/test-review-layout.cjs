@@ -149,6 +149,15 @@ const { chromium } = require("playwright");
       await page.route("**/*", route => new URL(route.request().url()).origin === origin
         ? route.continue()
         : route.abort());
+      await page.goto(origin + "/tips-advies/vloer-voorbereiden/");
+      await page.getByRole("link", { name: /Vergelijk een epoxy gietvloer met een coating/ }).click();
+      await page.waitForURL(origin + "/tips-advies/gietvloer-of-epoxyvloer/");
+      assert(await page.locator("#jm-epoxy-gietvloer-of-coating").isVisible());
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.getByRole("link", { name: "epoxyvloeren voor garages en werkplaatsen in Dordrecht" }).click();
+      await page.waitForURL(origin + "/diensten/epoxyvloeren/");
+      assert.match(await page.locator("main h1").innerText(), /werkplaats in Dordrecht/);
+      console.log("Van vloervoorbereiding naar epoxyvergelijking en dienst", width, "OK");
       await page.goto(origin + "/diensten/");
       await page.getByRole("link", { name: /Bekijk vloercoatings op bestaand beton/ }).click();
       await page.waitForURL(origin + "/diensten/vloercoatings/");
