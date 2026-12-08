@@ -177,3 +177,39 @@ for route, images in listed.items():
         assert image == origin + parsed.path and parsed.path.endswith(".jpeg"), image
         assert parsed.path in img_sources and (root / parsed.path.lstrip("/")).is_file(), (route, image)
 print("Image sitemap PASS: 4 real JPEGs, 8 associations across 5 indexable pages.")
+
+def json_ld(markup, marker):
+    hits = re.findall(rf'<script type="application/ld\+json" id="{marker}">(.*?)</script>', markup, re.S)
+    assert len(hits) == 1, marker
+    return json.loads(hits[0])
+
+website = json_ld(home, "jm-website-schema")
+business = json_ld(home, "jm-business-schema")
+assert website["publisher"] == {"@id": business["@id"]}
+services = [
+    "gietvloeren", "epoxyvloeren", "vloercoatings", "egaliseren", "grindvloeren",
+    "balkoncoatings", "betonreparatie", "injectiewerk-vochtproblemen",
+]
+evidence = {
+    "betonreparatie": ("F34", "buitentrap-langs-bakstenen-muur"),
+    "balkoncoatings": ("F02", "balkonvloer-met-hekwerk"),
+    "epoxyvloeren": ("F13", "grijze-bedrijfsvloer"),
+}
+for slug in services:
+    route = f"/diensten/{slug}/"
+    url = origin + route
+    markup = read(route)
+    page, service = json_ld(markup, "jm-service-schema")["@graph"]
+    assert page["@type"] == "WebPage" and service["@type"] == "Service", slug
+    assert page["url"] == service["url"] == url and url in urls, slug
+    assert page["isPartOf"] == {"@id": website["@id"]}, slug
+    assert page["mainEntity"] == {"@id": service["@id"]}, slug
+    assert service["mainEntityOfPage"] == {"@id": page["@id"]}, slug
+    assert service["provider"] == {"@id": business["@id"]}, slug
+    hero = markup.split('<section class="page-hero"', 1)[1].split('</section>', 1)[0]
+    assert html.unescape(re.search(r'<p class="lead">([^<]+)</p>', hero)[1]) == service["description"], slug
+    assert not ({"review", "aggregateRating", "offers"} & service.keys()), slug
+    if slug in evidence:
+        photo, fragment = evidence[slug]
+        assert f'data-photo="{photo}"' in hero and f'href="/projecten/#{fragment}"' in hero, slug
+print("Eight service graphs match what readers see; three hero captions link to the right real photo PASS.")

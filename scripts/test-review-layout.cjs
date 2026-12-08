@@ -171,5 +171,31 @@ const { chromium } = require("playwright");
       await page.close();
     }
 
+    const archiveLinks = [
+      ["betonreparatie", "buitentrap-langs-bakstenen-muur"],
+      ["balkoncoatings", "balkonvloer-met-hekwerk"],
+      ["epoxyvloeren", "grijze-bedrijfsvloer"],
+    ];
+    for (const width of [320, 390, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.route("**/*", route => new URL(route.request().url()).origin === origin
+        ? route.continue()
+        : route.abort());
+      for (const [slug, fragment] of archiveLinks) {
+        const response = await page.goto(origin + "/diensten/" + slug + "/", {waitUntil:"domcontentloaded"});
+        assert.equal(response.status(), 200);
+        const label = page.locator(".page-hero figcaption");
+        assert(await label.isVisible(), slug);
+        const box = await label.boundingBox();
+        assert(box && box.x >= -1 && box.x + box.width <= width + 1, slug + " caption width");
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), slug);
+        await label.locator('a[href="/projecten/#' + fragment + '"]').click();
+        await page.waitForURL(origin + "/projecten/#" + fragment);
+        assert(await page.locator("article#" + fragment).isVisible(), slug);
+        console.log(width, slug, "source photograph link OK");
+      }
+      await page.close();
+    }
+
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });
