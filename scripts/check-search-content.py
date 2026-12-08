@@ -124,3 +124,21 @@ assert gallery and gallery[1].count('<svg ') == 3 and gallery[1].count('<figcapt
 assert all(f'<strong>{label}</strong>' in gallery[1] for label in ('Roestspoor', 'Scheur', 'Weggebrokkeld beton'))
 assert 'Schematische voorbeelden, geen projectfoto’s.' in advice
 print("Three accessible original damage illustrations in the advice page PASS.")
+
+service_hub = read("/diensten/")
+for slug, label in [
+    ('betonreparatie', 'Bekijk betonreparatie in Dordrecht'),
+    ('balkoncoatings', 'Bekijk balkonrenovatie en balkoncoating'),
+    ('epoxyvloeren', 'Bekijk epoxyvloeren voor garage en werkplaats'),
+    ('vloercoatings', 'Bekijk vloercoatings op bestaand beton'),
+    ('gietvloeren', 'Bekijk gietvloeren voor woningen'),
+    ('egaliseren', 'Bekijk voorbereiding en vloeregalisatie'),
+    ('injectiewerk-vochtproblemen', 'Bekijk scheurinjectie bij vochtproblemen'),
+    ('grindvloeren', 'Bekijk mogelijkheden voor grindvloeren'),
+]:
+    assert f'href="/diensten/{slug}/">{label}<' in service_hub, slug
+renew = re.search(r'<section[^>]*aria-labelledby="jm-garagevloer-opnieuw"[^>]*>(.*?)</section>',
+                  read("/diensten/vloercoatings/"), re.S)
+assert renew and all(f'href="{path}"' in renew[1] for path in
+                     ("/diensten/egaliseren/", "/diensten/epoxyvloeren/", "/contact/?dienst=vloercoatings"))
+print("Eight service intent links and a distinct garage coating quote path PASS.")

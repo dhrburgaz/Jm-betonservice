@@ -376,3 +376,81 @@ choice = (
     'wanneer u de vloer weer mag belasten.</p></div>'
 )
 advice.write_text(source.replace(anchor, choice + anchor, 1), encoding="utf-8")
+
+# Let visitors recognize their specific job from the existing service overview.
+# Link each problem to one primary service; keep all existing URLs and cards.
+service_index = root / 'diensten/index.html'
+source = service_index.read_text(encoding="utf-8")
+job_cards = {
+    'gietvloeren': (
+        'Een gietvloer laten aanbrengen',
+        'Een naadloze afwerking voor uw woonkamer, keuken of andere binnenruimte. Bespreek de ondervloer, gewenste uitstraling en het dagelijks gebruik.',
+        'Bekijk gietvloeren voor woningen',
+    ),
+    'epoxyvloeren': (
+        'Epoxyvloer voor garage of werkplaats',
+        'Zoekt u een vloer voor auto’s, gereedschap of rijdende karren? Stem de vloeropbouw af op belasting, grip, schoonmaak en wanneer de ruimte weer open moet.',
+        'Bekijk epoxyvloeren voor garage en werkplaats',
+    ),
+    'vloercoatings': (
+        'Een bestaande betonvloer coaten',
+        'Wilt u uw garagevloer of werkplaatsvloer opnieuw laten coaten? De staat van de bestaande vloer bepaalt of alleen een nieuwe afwerklaag mogelijk is.',
+        'Bekijk vloercoatings op bestaand beton',
+    ),
+    'grindvloeren': (
+        'Een grindvloer met zichtbare korrelstructuur',
+        'Zoekt u een decoratieve vloer met een korrelstructuur? Bespreek het gebruik, de gewenste korrel en het onderhoud voordat u een systeem kiest.',
+        'Bekijk mogelijkheden voor grindvloeren',
+    ),
+    'egaliseren': (
+        'Een ongelijke vloer laten egaliseren',
+        'Zijn er hoogteverschillen of reparatieplekken? Laat beoordelen welke voorbereiding nodig is voordat een nieuwe vloerafwerking wordt aangebracht.',
+        'Bekijk voorbereiding en vloeregalisatie',
+    ),
+    'balkoncoatings': (
+        'Een betonnen balkon renoveren of coaten',
+        'Bij een versleten balkonvloer kan een nieuwe afwerking passen. Bij scheuren of los beton moet u eerst weten of er herstel nodig is. Ook voor VvE’s en beheerders.',
+        'Bekijk balkonrenovatie en balkoncoating',
+    ),
+    'betonreparatie': (
+        'Betonrot of beschadigde randen herstellen',
+        'Is een betonnen trede afgebrokkeld of ziet u roestsporen of scheuren aan de balkonrand? Laat beoordelen wat er hersteld moet worden.',
+        'Bekijk betonreparatie in Dordrecht',
+    ),
+    'injectiewerk-vochtproblemen': (
+        'Scheuren in beton laten beoordelen voor injectie',
+        'Een scheur die vocht doorlaat vraagt om een andere beoordeling dan oppervlakkige schade. Eerst kijken waar het vocht vandaan komt en of injectiewerk zinvol is.',
+        'Bekijk scheurinjectie bij vochtproblemen',
+    ),
+}
+for slug, (title, description, label) in job_cards.items():
+    pattern = (rf'<h3>[^<]+</h3>\s*<p>[^<]+</p>\s*'
+               rf'(<a class="text-link" href="/diensten/{slug}/">)[^<]+(<span class="arrow")')
+    source, n = re.subn(pattern, lambda m: f'<h3>{title}</h3><p>{description}</p>{m[1]}{label}{m[2]}', source)
+    assert n == 1, slug
+old_intro = ('Bij JM Betonservice kunt u terecht voor een nieuwe vloerafwerking, werkzaamheden aan uw balkon of het herstellen van beschadigd beton. Kies hieronder de dienst waarover u meer wilt weten.')
+assert source.count(old_intro) == 1
+source = source.replace(old_intro,
+    'Zoekt u in Dordrecht een vakman voor betonherstel, een versleten balkon of een nieuwe vloer? Kies hieronder wat u wilt aanpakken. U hoeft de naam van het materiaal of de werkwijze nog niet te weten.', 1)
+service_index.write_text(source, encoding="utf-8")
+
+# A different decision from the existing epoxy-floor offer: when a client can
+# keep a floor and renew its coating, and what to discuss if that won't work.
+coatings = root / 'diensten/vloercoatings/index.html'
+source = coatings.read_text(encoding="utf-8")
+anchor = '<section class="section section--tight" aria-labelledby="gal-title">'
+assert source.count(anchor) == 1
+renew = (
+    '<section class="section section--tight" aria-labelledby="jm-garagevloer-opnieuw"><div class="container">'
+    '<h2 id="jm-garagevloer-opnieuw">Een garagevloer opnieuw laten coaten: kan de oude laag blijven?</h2>'
+    '<p>Een slijtplek bij de ingang is iets anders dan een laag die in schilfers loskomt. Stuur van beide kanten van de garage een overzichtsfoto, '
+    'en een close-up van de plekken waar de laag loslaat of waar olie in de vloer zit. Geef aan of er onder de oude coating kaal beton, tegels of een andere laag zit, voor zover u dat weet.</p>'
+    '<ul class="checklist"><li><strong>Bestaande laag zit stevig vast:</strong> laat beoordelen of ze geschikt is voor een nieuwe afwerking.</li>'
+    '<li><strong>De laag laat los of er is terugkerend vocht:</strong> laat eerst de oorzaak en de ondergrond beoordelen; een nieuwe laag eroverheen is niet vanzelf een oplossing.</li>'
+    '<li><strong>Grote oneffenheden of intensief gebruik:</strong> vergelijk de voorbereiding en een nieuw vloersysteem, niet alleen de afwerklaag. '
+    'Bekijk <a href="/diensten/egaliseren/">egaliseren van de ondervloer</a> of <a href="/diensten/epoxyvloeren/">een epoxyvloer voor de werkplaats</a>.</li></ul>'
+    '<p>Vraag om een voorstel dat voorbereiding, het eventuele verwijderen van de oude laag en de heropening van de garage apart benoemt.</p>'
+    '<a class="btn btn--primary" href="/contact/?dienst=vloercoatings">Bespreek uw garagevloer</a>'
+    '</div></section>'
+)
+coatings.write_text(source.replace(anchor, renew + anchor, 1), encoding="utf-8")
