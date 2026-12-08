@@ -115,6 +115,16 @@ const { chromium } = require("playwright");
       await page.waitForURL(origin + "/tips-advies/betonrot-herkennen/");
       assert.equal(await page.locator("main h1").innerText(), "Betonrot herkennen: schade aan balkon of trap");
       assert(await page.locator("#jm-betonrot-veiligheid").isVisible());
+      const figures = page.locator("#jm-betonrot-illustraties figure");
+      assert.equal(await figures.count(), 3);
+      for (const figure of await figures.all()) {
+        const image = await figure.locator("svg").boundingBox();
+        assert(image && image.width >= 95 && image.height >= 60);
+        assert(await figure.locator("figcaption").isVisible());
+        const box = await figure.boundingBox();
+        assert(box && box.x >= -1 && box.x + box.width <= width + 1);
+      }
+
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.locator('main a[href="/contact/?dienst=betonreparatie"]').click();
       await page.waitForURL(origin + "/contact/?dienst=betonreparatie");

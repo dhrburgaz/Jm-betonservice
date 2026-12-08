@@ -26,6 +26,56 @@ for attr, key, value in (
                             lambda m: f'<meta {attr}="{key}" content="{value}">', shell, count=1)
     assert changed == 1, key
 
+# Lightweight original drawings. Captions describe the same details in text;
+# they are illustrations, not photos or a diagnosis of a particular property.
+damage_cards = (
+    ("Roestspoor", "Een bruine streep loopt vanaf een punt op het beton naar beneden.",
+     '<path d="M37 33H203L224 54H58Z" fill="#ddd8d1"/>'
+     '<path d="M58 54H224V113H58Z" fill="#bcb7af"/>'
+     '<path d="M58 54L37 33V91L58 113Z" fill="#96918a"/>'
+     '<path d="M124 58L140 63L151 58" fill="none" stroke="#57524d" stroke-width="2.5"/>'
+     '<path d="M141 63C138 72 146 79 141 88S142 102 139 108" fill="none" stroke="#a44423" stroke-width="7" stroke-linecap="round"/>'
+     '<path d="M146 67C149 78 146 82 150 88" fill="none" stroke="#874226" stroke-width="2.5"/>'
+     '<circle cx="142" cy="82" r="30" fill="none" stroke="#941c2d" stroke-width="2" stroke-dasharray="4 4"/>'),
+    ("Scheur", "Een onderbroken, grillige lijn is zichtbaar in het betonoppervlak.",
+     '<path d="M37 33H203L224 54H58Z" fill="#ddd8d1"/>'
+     '<path d="M58 54H224V113H58Z" fill="#bcb7af"/>'
+     '<path d="M58 54L37 33V91L58 113Z" fill="#96918a"/>'
+     '<path d="M100 54L111 67L104 78L121 85L118 96L142 102L148 113M121 85L137 72L154 76L166 65" '
+     'fill="none" stroke="#423a35" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
+     '<circle cx="128" cy="83" r="31" fill="none" stroke="#941c2d" stroke-width="2" stroke-dasharray="4 4"/>'),
+    ("Weggebrokkeld beton", "Een stuk van de rand ontbreekt; in het voorbeeld is metaal zichtbaar.",
+     '<path d="M37 33H203L224 54H58Z" fill="#ddd8d1"/>'
+     '<path d="M58 54H224V113H174L166 101L152 98L139 85L120 91L107 103L97 113H58Z" fill="#bcb7af"/>'
+     '<path d="M58 54L37 33V91L58 113Z" fill="#96918a"/>'
+     '<path d="M111 104L120 91L139 85L152 98L166 101L176 113L163 111L143 102L127 101Z" fill="#91877f"/>'
+     '<path d="M110 107L162 105" fill="none" stroke="#6b3b32" stroke-width="5" stroke-linecap="round"/>'
+     '<path d="M131 119L142 117L146 124L136 128Z M154 121L160 123L158 129L150 129Z" fill="#a59c93"/>'
+     '<ellipse cx="139" cy="103" rx="40" ry="27" fill="none" stroke="#941c2d" stroke-width="2" stroke-dasharray="4 4"/>'),
+)
+damage_gallery = '<div id="jm-betonrot-illustraties" class="jm-damage-grid">' + "".join(
+    f'<figure class="jm-damage-card"><svg viewBox="0 0 256 146" width="256" height="146" '
+    f'aria-hidden="true" focusable="false">{drawing}</svg>'
+    f'<figcaption><strong>{label}</strong><span>{caption}</span></figcaption></figure>'
+    for label, caption, drawing in damage_cards
+) + '</div><p class="jm-damage-note">Schematische voorbeelden, geen projectfoto’s. Deze signalen zijn geen diagnose.</p>'
+damage_style = (
+    '<style id="jm-betonrot-illustratie-stijl">'
+    '.jm-damage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 8px}'
+    '.jm-damage-grid .jm-damage-card{margin:0;min-width:0;background:#fff;border:1px solid #d5cec8;border-radius:12px;overflow:hidden}'
+    '.jm-damage-card svg{display:block;width:100%;height:auto;background:#ede9e4}'
+    '.jm-damage-card figcaption{padding:10px 12px;color:#312d2a;font-size:0.94rem;line-height:1.45}'
+    '.jm-damage-card figcaption strong,.jm-damage-card figcaption span{display:block}'
+    '.jm-damage-card figcaption strong{margin-bottom:4px;color:#741a28}'
+    '.jm-damage-note{font-size:.875rem;color:#514a45}'
+    '@media(max-width:680px){.jm-damage-grid{grid-template-columns:minmax(0,1fr)}'
+    '.jm-damage-grid .jm-damage-card{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center}'
+    '.jm-damage-card svg{height:100%;min-height:90px}'
+    '.jm-damage-card figcaption{padding:8px 10px}}</style>'
+)
+assert shell.count("</head>") == 1
+shell = shell.replace("</head>", damage_style + "</head>", 1)
+
 advice = f"""<main id="main">
 <nav class="breadcrumbs" aria-label="Broodkruimelpad"><div class="container"><ol>
 <li><a href="/">Home</a></li><li><a href="/tips-advies/">Tips &amp; advies</a></li>
@@ -39,6 +89,7 @@ advice = f"""<main id="main">
 <p>Vallen er stukken naar beneden of ziet u een plotselinge vervorming? Gebruik het balkon of de trap niet, blijf uit de ruimte eronder en meld het direct bij de eigenaar, verhuurder of VvE-beheerder. Laat de constructie beoordelen door een deskundige. Ga niet op of onder het bouwdeel staan om foto’s te maken.</p></div>
 
 <h2>Drie signalen om te laten bekijken</h2>
+{damage_gallery}
 <ul class="checklist">
 <li><strong>Roestsporen:</strong> kijk vanaf een veilige plek of het spoor uit een scheur lijkt te komen. Een streep onder metalen hekwerk kan ook van het hek zelf komen.</li>
 <li><strong>Scheuren:</strong> noteer of de scheur langs de rand, in een trede of bij de aansluiting op de gevel zit. Vertel wanneer u hem voor het eerst zag en of hij verandert.</li>
