@@ -66,5 +66,35 @@ const { chromium } = require("playwright");
       await page.close();
     }
 
+    for (const width of [320, 390, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.route("**/*", route => new URL(route.request().url()).origin === origin
+        ? route.continue()
+        : route.abort());
+      for (const [service, fragment] of [
+        ["betonreparatie", "buitentrap-langs-bakstenen-muur"],
+        ["balkoncoatings", "balkonvloer-met-hekwerk"],
+        ["epoxyvloeren", "grijze-bedrijfsvloer"],
+      ]) {
+        const path = "/diensten/" + service + "/";
+        const target = "/projecten/#" + fragment;
+        await page.goto(origin + path);
+        await page.locator('a[href="' + target + '"]').click();
+        await page.waitForURL(origin + target);
+        const card = page.locator("#" + fragment);
+        assert.equal(await card.count(), 1);
+        assert.equal(await card.isVisible(), true);
+        await card.locator("img").evaluate(img => img.decode());
+        const box = await card.boundingBox();
+        assert(box && box.x >= -1 && box.x + box.width <= width + 1);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        assert.equal(await card.locator('a[href="/contact/?dienst=' + service + '"]').count(), 1);
+        await card.locator('a[href="' + path + '"]').click();
+        await page.waitForURL(origin + path);
+        console.log("Werkvoorbeelden", width, service, "OK");
+      }
+      await page.close();
+    }
+
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });

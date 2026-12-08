@@ -82,3 +82,16 @@ for slug, block, link in [
     assert page.index(f'id="{block}"') < page.index('id="gal-title"'), slug
     assert f'href="/contact/?dienst={slug}' in page, slug
 print("Three distinct buyer decision guides PASS.")
+
+for slug, fragment, image in [
+    ('betonreparatie', 'buitentrap-langs-bakstenen-muur', 'F34'),
+    ('balkoncoatings', 'balkonvloer-met-hekwerk', 'F02'),
+    ('epoxyvloeren', 'grijze-bedrijfsvloer', 'F13'),
+]:
+    portfolio = read('/projecten/')
+    card = re.findall(fr'<article[^>]*id="{fragment}"[^>]*>(.*?)</article>', portfolio, re.S)
+    assert len(card) == 1 and f'data-photo="{image}"' in card[0], fragment
+    assert f'href="/diensten/{slug}/"' in card[0], fragment
+    assert f'href="/contact/?dienst={slug}"' in card[0], fragment
+    assert f'href="/projecten/#{fragment}"' in read(f'/diensten/{slug}/'), slug
+print("Three archive examples linked to their services and quote requests PASS.")
