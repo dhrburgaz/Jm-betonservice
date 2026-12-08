@@ -96,6 +96,12 @@ once('<section class="section section--steps" id="werkwijze"',audience+'<section
 # Showcase the existing gallery before FAQ and keep all existing image links,
 # filtering, JavaScript and FAQ markup intact.
 once('<h2>Projecten in beeld</h2>','<h2>Ons werk. In beeld.</h2>')
+# Connect the homepage work collection to the existing specialty route.
+home_gallery = '<div class="gallery" data-gallery><ul class="gallery__filters" role="list">'
+once(home_gallery,
+     '<p id="jm-betonschade-werk">Ziet u bij uw eigen trap of balkonrand scheuren of los beton? '
+     '<a href="/diensten/betonreparatie/">Lees hoe wij betonschade in Dordrecht beoordelen</a> of '
+     '<a href="/projecten/#buitentrap-langs-bakstenen-muur">bekijk onze werkfoto van een buitentrap</a>.</p>' + home_gallery)
 # Use clear text for certifications; no unverified badge, registration number,
 # company-versus-person certificate level, review scores or project counts.
 css = """<style id="jm-architect-design">
@@ -186,7 +192,19 @@ faq = (
     'Lees ook wanneer <a href="/diensten/balkoncoatings/">balkonrenovatie of een nieuwe afwerking</a> aan de orde is.</p></details>'
 )
 assert source.count(faq_anchor) == 1
-repair.write_text(source.replace(faq_anchor, faq + faq_anchor, 1), encoding="utf-8")
+advice_heading = '<h2>Gericht advies over betonschade</h2>'
+assert source.count(advice_heading) == 1
+followup, n = re.subn(
+    re.escape(advice_heading) + r'(<div class="prose">)<p>[^<]+</p>',
+    lambda match: '<h2 id="jm-betonschade-inspectie">Is een bezoek nodig om de schade te beoordelen?</h2>'
+    + match[1] + '<p>Met foto’s kunnen we de eerste vragen bepalen. Ze laten niet altijd zien '
+    'hoe diep een scheur loopt of hoe het beton achter de zichtbare plek eraan toe is. Bij een terugkerende '
+    'scheur helpt het als u vertelt wanneer die terugkwam en wat er eerder aan de plek is gedaan. '
+    'Als de schade niet goed te overzien is, bespreken we welke beoordeling ter plaatse nodig is vóór een herstelvoorstel.</p>',
+    source, count=1,
+)
+assert n == 1, "Concrete repair assessment copy anchor changed"
+repair.write_text(followup.replace(faq_anchor, faq + faq_anchor, 1), encoding="utf-8")
 
 # Distinguish two buyer journeys on the existing local service URLs.
 def local_offer(path, service, heading, intro, items, faq_heading, faq_text):
