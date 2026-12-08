@@ -779,8 +779,8 @@ search_framing = {
         "Betonrot aan een balkonrand, trap of vloer laten herstellen in Dordrecht? Bekijk hoe JM de schade beoordeelt, wat de prijs bepaalt en welke foto’s helpen.",
     ),
     "/diensten/balkoncoatings/": (
-        "Balkonvloer renoveren in Dordrecht | JM Betonservice",
-        "Een betonnen balkonvloer laten renoveren of opnieuw coaten in Dordrecht? Bekijk het verschil tussen herstel en coating, de afwatering en de kostenfactoren.",
+        "Balkonreparatie en balkonrenovatie in Dordrecht | JM Betonservice",
+        "Balkon repareren in Dordrecht? Lees wat u kunt doen bij een beschadigde betonrand, lekkage of losse coating. Bekijk welke beoordeling en offerte bij uw situatie passen.",
     ),
     "/diensten/epoxyvloeren/": (
         "Epoxyvloer laten leggen in Dordrecht | JM Betonservice",
@@ -813,12 +813,35 @@ for route, (title, desc) in search_framing.items():
         assert n == 1, (route, pattern)
     path.write_text(html, encoding="utf-8")
 
+# Route balcony visitors by the problem, not the coating product.
+balcony_page = root / "diensten/balkoncoatings/index.html"
+markup = balcony_page.read_text(encoding="utf-8")
+balcony_h1 = "Balkonrenovatie en balkoncoating in Dordrecht"
+assert markup.count(f'<h1 id="page-title">{balcony_h1}</h1>') == 1
+markup = markup.replace(f'<h1 id="page-title">{balcony_h1}</h1>',
+                        '<h1 id="page-title">Balkonreparatie en balkonrenovatie in Dordrecht</h1>', 1)
+balcony_triage = """<section class="section section--tight" aria-labelledby="jm-balkonreparatie"><div class="container">
+<h2 id="jm-balkonreparatie">Uw balkon laten repareren: wat is er beschadigd?</h2>
+<p>Een beschadigde rand, vocht bij de balkondeur en een afbladderende vloer vragen niet vanzelf om dezelfde oplossing. Kies hieronder wat u ziet.</p>
+<ul class="checklist">
+<li><strong>Los beton of roest bij de rand of onderkant:</strong> een coating herstelt het beton niet. Bekijk <a href="/diensten/betonreparatie/">betonreparatie</a> of <a href="/contact/?dienst=betonreparatie">leg de betonschade voor</a>.</li>
+<li><strong>Lekkage of plassen:</strong> geef aan waar het water blijft staan of naar binnen komt, bijvoorbeeld bij de deur of rond de afvoer. Laat de oorzaak beoordelen vóór u een nieuwe laag kiest.</li>
+<li><strong>Alleen de vloerafwerking laat los:</strong> laat de ondergrond beoordelen en <a href="/contact/?dienst=balkoncoatings">bespreek een nieuwe balkonafwerking</a>.</li>
+</ul>
+<p>Vallen er stukken naar beneden of ziet u een plotselinge vervorming? Gebruik het balkon niet, blijf uit de ruimte eronder en meld het direct bij de eigenaar, verhuurder of VvE. <a href="/tips-advies/betonrot-herkennen/">Lees wat u veilig kunt vastleggen</a>.</p>
+</div></section>"""
+hero_start = markup.index('<section class="page-hero"')
+hero_end = markup.index("</section>", hero_start) + len("</section>")
+assert 'id="jm-balkonreparatie"' not in markup
+balcony_page.write_text(markup[:hero_end] + balcony_triage + markup[hero_end:], encoding="utf-8")
+
 # A short navigation block by problem, placed before the full list of eight services.
 choose = """<section class="section section--tight" aria-labelledby="jm-zoekkeuze"><div class="container">
 <h2 id="jm-zoekkeuze">Van uw situatie naar de juiste dienst</h2>
 <p>Is het beton beschadigd, is alleen de afwerking versleten of wilt u een vloer met andere eigenschappen? Begin bij het verschil; dat bepaalt welk werk u aanvraagt.</p>
 <ul class="checklist">
 <li><strong>Los beton of roestsporen:</strong> kies <a href="/diensten/betonreparatie/">betonrot laten herstellen in Dordrecht</a> voor een beoordeling of <a href="/tips-advies/betonrot-herkennen/">bekijk eerst de signalen van betonrot</a>.</li>
+<li><strong>Schade of lekkage aan uw balkon:</strong> kies via <a href="/diensten/balkoncoatings/#jm-balkonreparatie">balkonreparatie</a> tussen betonherstel, onderzoek naar lekkage en vloerafwerking.</li>
 <li><strong>Versleten balkonvloer:</strong> bekijk <a href="/diensten/balkoncoatings/">balkonvloer renoveren of coaten</a> voor één balkon. Voor hetzelfde werk aan meerdere woningen start u bij <a href="/voor-vve/">balkonwerk voor VvE’s en beheerders</a>.</li>
 <li><strong>Garage of werkplaats:</strong> zoek gericht naar <a href="/diensten/epoxyvloeren/">een epoxyvloer laten leggen</a>, naar <a href="/diensten/vloercoatings/">een bestaande garagevloer opnieuw coaten</a> of <a href="/tips-advies/gietvloer-of-epoxyvloer/">vergelijk de vloeropbouw voordat u kiest</a>.</li>
 </ul></div></section>"""
