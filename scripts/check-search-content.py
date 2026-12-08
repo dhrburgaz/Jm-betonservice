@@ -95,3 +95,15 @@ for slug, fragment, image in [
     assert f'href="/contact/?dienst={slug}"' in card[0], fragment
     assert f'href="/projecten/#{fragment}"' in read(f'/diensten/{slug}/'), slug
 print("Three archive examples linked to their services and quote requests PASS.")
+
+home = read("/")
+hero = re.search(r'<figure\b[^>]*class="photo photo--fill hero__bg"[^>]*>.*?</figure>', home, re.S)
+preloads = re.findall(r'<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>', home)
+assert hero and len(preloads) == 1 and 'F22.' not in preloads[0]
+avif = re.search(r'<source srcset="([^"]+)" type="image/avif" sizes="([^"]+)">', hero[0])
+assert avif and f'imagesrcset="{avif[1]}"' in preloads[0] and f'imagesizes="{avif[2]}"' in preloads[0]
+advice = read("/tips-advies/gietvloer-of-epoxyvloer/")
+before = advice.split('<h2>Wanneer dit relevant is</h2>', 1)[0].split('aria-labelledby="jm-vloer-keuze"', 1)[1]
+for slug in ("gietvloeren", "epoxyvloeren", "vloercoatings"):
+    assert f'href="/diensten/{slug}/"' in before, slug
+print("Homepage hero preload matches its responsive source; floor advice links three buyer paths PASS.")

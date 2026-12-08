@@ -71,6 +71,13 @@ picture = re.sub(r'sizes="[^"]+"', 'sizes="(min-width: 1000px) 76vw, 100vw"', pi
 picture = picture.replace('loading="lazy"', 'loading="eager"').replace('fetchpriority="auto"', 'fetchpriority="high"')
 hero = re.search(r'<figure\b[^>]*class="photo photo--fill hero__bg"[^>]*>.*?</figure>',s,re.S)
 assert hero, "Missing existing hero"
+# The export still preloads the old F22 image. Preload the same responsive
+# AVIF candidate as the real F44 hero, without changing its layout or fallback.
+preload = re.search(r'<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>', s)
+avif = re.search(r'<source srcset="([^"]+)" type="image/avif" sizes="([^"]+)">', picture)
+assert preload and "F22." in preload[0] and avif, "Expected homepage preload/source missing"
+once(preload[0], f'<link rel="preload" as="image" type="image/avif" '
+     f'imagesrcset="{avif[1]}" imagesizes="{avif[2]}" fetchpriority="high">')
 once(hero.group(), '<figure class="photo photo--fill hero__bg" style="--pos:50% 50%;--pos-m:65% 45%" data-photo="F44"><div class="photo__frame">'+picture+'</div></figure>')
 s,n = re.subn(r'<h1 id="hero-title">.*?</h1>', '<h1 id="hero-title"><span>Vakmanschap.</span><span>Tot in de afwerking.</span></h1>',s,count=1,flags=re.S)
 assert n == 1
@@ -346,3 +353,26 @@ example_section = (
     '@media(max-width:819px){.jm-work-grid{grid-template-columns:minmax(0,1fr)}}</style>'
 )
 portfolio.write_text(source.replace(gallery_start, example_section + gallery_start, 1), encoding="utf-8")
+
+
+# Searchers already find the comparison. Help them choose and reach the
+# matching service earlier, without turning the advice into a duplicate sales page.
+advice = root / 'tips-advies/gietvloer-of-epoxyvloer/index.html'
+source = advice.read_text(encoding="utf-8")
+anchor = '<h2>Wanneer dit relevant is</h2>'
+assert source.count(anchor) == 1
+choice = (
+    '<div class="info-box" aria-labelledby="jm-vloer-keuze">'
+    '<h2 id="jm-vloer-keuze">Woonvloer, garage of werkplaats: waar let u op?</h2>'
+    '<ul class="checklist">'
+    '<li><strong>Woonruimte:</strong> kijk naar het loopcomfort, de uitstraling en of de vloer moet passen bij vloerverwarming. '
+    'Bekijk <a href="/diensten/gietvloeren/">gietvloeren voor woningen</a>.</li>'
+    '<li><strong>Garage of werkplaats:</strong> denk aan banden, gereedschap, olie en waar de vloer nat kan worden. '
+    'Welke grip en voorbereiding nodig zijn, hangt af van uw gebruik en ondervloer. '
+    'Bekijk <a href="/diensten/epoxyvloeren/">epoxyvloeren voor garages en werkplaatsen in Dordrecht</a>.</li>'
+    '<li><strong>Een bestaande betonvloer behouden:</strong> een coating kan voldoende zijn als de ondergrond geschikt is. '
+    'Laat oude lagen, scheuren of olieplekken beoordelen en bekijk <a href="/diensten/vloercoatings/">coatings voor een bestaande vloer</a>.</li>'
+    '</ul><p>Vraagt u offertes aan? Vergelijk naast de afwerklaag ook wat er met de ondergrond gebeurt en '
+    'wanneer u de vloer weer mag belasten.</p></div>'
+)
+advice.write_text(source.replace(anchor, choice + anchor, 1), encoding="utf-8")

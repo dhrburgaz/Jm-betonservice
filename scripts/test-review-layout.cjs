@@ -38,7 +38,16 @@ const { chromium } = require("playwright");
     for (const [width,height] of [[320,740],[390,844],[430,932],[768,1024],[1366,768],[1920,1080]]) {
       const page = await browser.newPage({ viewport: { width,height }, isMobile:width<=430, hasTouch:width<=430 });
       await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+      const homeRequests = [];
+      const record = request => homeRequests.push(new URL(request.url()).pathname);
+      page.on("request", record);
       const response=await page.goto(origin+"/",{waitUntil:"load"});
+      page.off("request", record);
+      assert(!homeRequests.some(path => /F22\.CUOoHBct_(?:Z10FSpH|ZikVEr|2oOVa8|1k4nmR|ZGswKe)\.avif$/.test(path)),
+        "obsolete photo loaded before user scrolls: " + width);
+      const heroSource = new URL(await page.locator(".hero__bg img").evaluate(e=>e.currentSrc)).pathname;
+      assert(homeRequests.includes(heroSource) && heroSource.includes("/_astro/F44."));
+
       assert.equal(response.status(),200);
       assert.equal(await page.locator("h1").count(),1);
       assert.match(await page.locator("#hero-title").innerText(),/Vakmanschap/);
