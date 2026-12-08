@@ -337,14 +337,16 @@ for service, fragment, photo, title, caption, service_cta, quote_cta in work_exa
     assert service_html.count(heading) == 1, service
     path.write_text(service_html.replace(
         heading, heading + f'<p><a class="text-link" href="/projecten/#{fragment}">'
-        f'Bekijk het werkvoorbeeld: {title.lower()} →</a></p>', 1), encoding="utf-8")
+        f'Bekijk het werkvoorbeeld: {title.lower()} →</a></p>'
+        '<p><a class="text-link" href="/projecten/#jm-werkvoorbeelden">'
+        'Bekijk meer werkfoto’s, veelal uit Dordrecht →</a></p>', 1), encoding="utf-8")
 
 gallery_start = '<section class="section"><div class="container"><div class="gallery" data-gallery>'
 assert source.count(gallery_start) == 1
 example_section = (
     '<section class="section section--tight jm-work" aria-labelledby="jm-werkvoorbeelden"><div class="container">'
     '<p class="eyebrow">Uit ons werkarchief</p><h2 id="jm-werkvoorbeelden">Werkvoorbeelden</h2>'
-    '<p class="lead">Bekijk drie werkfoto’s en lees welke beelden ons helpen om uw eigen aanvraag te beoordelen.</p>'
+    '<p class="lead">Een groot deel van de foto’s op deze pagina is gemaakt tijdens ons werk in Dordrecht. Bekijk drie voorbeelden en lees welke foto’s ons helpen bij uw aanvraag.</p>'
     f'<div class="jm-work-grid">{"".join(cards)}</div></div></section>'
     '<style>.jm-work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}'
     '.jm-work-card{min-width:0;border:1px solid #d5d3d0;border-radius:12px;overflow:hidden;scroll-margin-top:115px}'
