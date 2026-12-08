@@ -392,10 +392,23 @@ choice = (
     'Bekijk <a href="/diensten/epoxyvloeren/">epoxyvloeren voor garages en werkplaatsen in Dordrecht</a>.</li>'
     '<li><strong>Een bestaande betonvloer behouden:</strong> een coating kan voldoende zijn als de ondergrond geschikt is. '
     'Laat oude lagen, scheuren of olieplekken beoordelen en bekijk <a href="/diensten/vloercoatings/">coatings voor een bestaande vloer</a>.</li>'
-    '</ul><p>Vraagt u offertes aan? Vergelijk naast de afwerklaag ook wat er met de ondergrond gebeurt en '
-    'wanneer u de vloer weer mag belasten.</p></div>'
+    '</ul><h3 id="jm-epoxy-gietvloer-of-coating">Epoxy gietvloer of coating: wat staat er in de offerte?</h3>'
+    '<p>Beide namen kunnen naar een afwerking met epoxy verwijzen. Vergelijk daarom niet alleen het woord “epoxy”, '
+    'maar laat opschrijven welke lagen worden aangebracht, vanaf de bestaande vloer tot de toplaag. '
+    'Vraag ook of het verwijderen van een oude laag en het herstellen van beschadigingen in de prijs zitten. '
+    'Als twee voorstellen daarin verschillen, is een prijs per vierkante meter niet één op één vergelijkbaar.</p></div>'
 )
 advice.write_text(source.replace(anchor, choice + anchor, 1), encoding="utf-8")
+
+# A descriptive existing link connects the related floor-preparation advice
+# to the comparison without creating another competing epoxy landing page.
+underfloor_advice = root / 'tips-advies/vloer-voorbereiden/index.html'
+source = underfloor_advice.read_text(encoding="utf-8")
+related = '<a class="text-link" href="/tips-advies/gietvloer-of-epoxyvloer/">Lees de uitleg'
+assert source.count(related) == 1
+underfloor_advice.write_text(source.replace(related,
+    '<a class="text-link" href="/tips-advies/gietvloer-of-epoxyvloer/">Vergelijk een epoxy gietvloer met een coating', 1),
+    encoding="utf-8")
 
 # Let visitors recognize their specific job from the existing service overview.
 # Link each problem to one primary service; keep all existing URLs and cards.
