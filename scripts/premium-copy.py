@@ -246,3 +246,55 @@ html = html.replace(anchor, anchor + '<p>Een situatie zoals op de foto’s? Beki
     '<a href="/diensten/balkoncoatings/">balkonrenovatie</a> of een '
     '<a href="/diensten/epoxyvloeren/">epoxyvloer voor een garage of werkplaats</a>.</p>', 1)
 portfolio.write_text(html, encoding="utf-8")
+
+# Distinct decision support, not extra URLs or repeated locality text.
+guides = {
+    'betonreparatie': (
+        'jm-beton-voorstel', 'Zo vergelijkt u voorstellen voor betonreparatie',
+        '<p>Twee offertes kunnen allebei “betonherstel” heten, maar toch iets anders omvatten. '
+        'Vraag welk deel van het beton wordt aangepakt en welk werk nog niet kan worden ingeschat zonder nadere beoordeling.</p>'
+        '<ul class="checklist"><li><strong>Omvang:</strong> staat er welke balkonnen, randen of andere delen zijn meegenomen, '
+        'en hoe extra schade wordt besproken als die pas na het openen zichtbaar wordt?</li>'
+        '<li><strong>Toegang:</strong> wie regelt eventuele toegang vanaf buiten en het afzetten van de plek? '
+        'Bij werk boven een doorgang is dat een apart punt om vast te leggen.</li>'
+        '<li><strong>Afwerking:</strong> vraag of het voorstel alleen herstel van het beton omvat, '
+        'of ook de zichtbare afwerking en aansluiting op het bestaande oppervlak.</li></ul>'
+        '<p>Bij terugkerend vocht of een lekkende scheur is eerst duidelijkheid over de oorzaak nodig. '
+        'Lees ook over <a href="/diensten/injectiewerk-vochtproblemen/">scheuren en vochtproblemen</a>. '
+        'Bij twijfel over constructieve veiligheid is beoordeling door een deskundige nodig.</p>'
+    ),
+    'balkoncoatings': (
+        'jm-balkon-vve-plan', 'Balkonrenovatie plannen met bewoners en VvE',
+        '<p>Bij meerdere balkons kan de schade per woning verschillen. Maak voor een eerste gesprek een overzicht per balkon: '
+        'wat is er zichtbaar, waar zit vocht, en welk deel is vanaf de woning of vanaf buiten toegankelijk?</p>'
+        '<ul class="checklist"><li><strong>Stem het besluit af:</strong> leg met de beheerder vast welke delen bij de gezamenlijke opdracht horen. '
+        'Neem daarbij de balkonranden, afvoeren en aansluitingen bij de deuren mee.</li>'
+        '<li><strong>Plan de toegang:</strong> spreek af wie bewoners informeert over toegang, het leeghalen van balkons en de periode '
+        'waarin ze het balkon niet kunnen gebruiken. Laat ruimte voor weersafhankelijke werkzaamheden.</li>'
+        '<li><strong>Maak de oplevering concreet:</strong> vraag hoe u hoort wanneer het balkon weer toegankelijk is, '
+        'welke reiniging past bij de afwerking en bij wie u een later probleem meldt.</li></ul>'
+        '<p>Wilt u eerst weten of het loopvlak alleen een nieuwe afwerking nodig heeft? '
+        'Bekijk de verschillen in <a href="/tips-advies/balkonvloer-coaten/">het advies over een balkonvloer coaten</a>.</p>'
+    ),
+    'epoxyvloeren': (
+        'jm-epoxy-in-gebruik', 'Een epoxyvloer plannen zonder verrassingen',
+        '<p>Een garage of werkplaats moet vaak snel weer open. Bespreek daarom niet alleen het leggen van de vloer, '
+        'maar de hele periode vanaf het vrijmaken van de ruimte tot de hervatting van het werk.</p>'
+        '<ul class="checklist"><li><strong>Voor het werk:</strong> geef aan welke machines, stellingen of voertuigen weg kunnen '
+        'en welke delen bereikbaar moeten blijven. Meld plekken met olie, oude lijm of een afbladderende coating.</li>'
+        '<li><strong>Bij de keuze:</strong> vertel waar de vloer regelmatig nat wordt en waar voertuigen draaien of parkeren. '
+        'Gewenste grip, reiniging en slijtage zijn niet overal in dezelfde ruimte gelijk.</li>'
+        '<li><strong>Na het leggen:</strong> vraag afzonderlijk wanneer voetverkeer, voertuigen en het terugplaatsen van zware spullen zijn toegestaan. '
+        'Een beloopbare vloer is niet automatisch klaar voor de zwaarste belasting.</li></ul>'
+        '<p>Weet u nog niet welke afwerking past? Lees <a href="/tips-advies/gietvloer-of-epoxyvloer/">het verschil tussen een gietvloer en epoxyvloer</a> '
+        'en leg de gewenste planning naast de eisen van uw ruimte.</p>'
+    ),
+}
+for slug, (block, heading, body) in guides.items():
+    page = root / 'diensten' / slug / 'index.html'
+    html = page.read_text(encoding="utf-8")
+    anchor = '<section class="section section--tight" aria-labelledby="gal-title">'
+    assert html.count(anchor) == 1 and f'id="{block}"' not in html, slug
+    guide = (f'<section class="section section--tight" aria-labelledby="{block}"><div class="container">'
+             f'<h2 id="{block}">{heading}</h2>{body}</div></section>')
+    page.write_text(html.replace(anchor, guide + anchor, 1), encoding="utf-8")

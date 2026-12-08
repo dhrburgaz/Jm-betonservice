@@ -69,3 +69,16 @@ for route, service, heading, next_service in [
     assert faq and f'href="/diensten/{next_service}/"' in faq[1]
     assert f'href="{route}"' in read('/projecten/')
 print("Local balcony and epoxy offer paths PASS.")
+
+for slug, block, link in [
+    ('betonreparatie', 'jm-beton-voorstel', '/diensten/injectiewerk-vochtproblemen/'),
+    ('balkoncoatings', 'jm-balkon-vve-plan', '/tips-advies/balkonvloer-coaten/'),
+    ('epoxyvloeren', 'jm-epoxy-in-gebruik', '/tips-advies/gietvloer-of-epoxyvloer/'),
+]:
+    page = read(f'/diensten/{slug}/')
+    guide = re.findall(fr'<section[^>]*aria-labelledby="{block}"[^>]*>(.*?)</section>', page, re.S)
+    assert len(guide) == 1 and f'id="{block}"' in guide[0] and guide[0].count('<li>') == 3, slug
+    assert f'href="{link}"' in guide[0], slug
+    assert page.index(f'id="{block}"') < page.index('id="gal-title"'), slug
+    assert f'href="/contact/?dienst={slug}' in page, slug
+print("Three distinct buyer decision guides PASS.")
