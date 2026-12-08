@@ -48,3 +48,11 @@ assert "08:00–17:00" in contact and "geen bezoekadres" in contact
 print(f"Search content PASS: two decision paths, contact details and {checked} breadcrumb trails.")
 assert 'href="/diensten/betonreparatie/">Betonreparatie in Dordrecht<span' in read("/")
 assert 'href="/diensten/betonreparatie/">betonherstel en betonrot</a>' in read("/projecten/")
+
+repair = read("/diensten/betonreparatie/")
+price = re.search(r'<section[^>]*aria-labelledby="price-title"[^>]*>(.*?)</section>', repair, re.S)
+assert price and "Wat kost betonreparatie?" in price[1]
+assert "staat van de wapening" in price[1] and "gekozen vloersysteem" not in price[1]
+assert 'href="/contact/?dienst=betonreparatie"' in price[1]
+assert re.search(r'<details><summary>Betonrot aan een balkonrand:.*?href="/diensten/balkoncoatings/".*?</details>', repair, re.S)
+print("Local concrete-repair quote content PASS.")
