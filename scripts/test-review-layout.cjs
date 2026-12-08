@@ -88,7 +88,7 @@ const { chromium } = require("playwright");
         const path = "/diensten/" + service + "/";
         const target = "/projecten/#" + fragment;
         await page.goto(origin + path);
-        await page.locator('a[href="' + target + '"]').click();
+        await page.getByRole("link", { name: /^Bekijk het werkvoorbeeld:/ }).click();
         await page.waitForURL(origin + target);
         const card = page.locator("#" + fragment);
         assert.equal(await card.count(), 1);
