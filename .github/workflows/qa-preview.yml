@@ -78,6 +78,9 @@ jobs:
       - name: Controleer nieuwe zoekinhoud en broodkruimelpaden in de definitieve export
         run: python3 scripts/check-search-content.py _site
 
+      - name: Onafhankelijke SEO- en vrijgavecontrole
+        run: python3 scripts/test-release-positioning.py _site
+
       - name: Test de reviewsecties op mobiel en desktop met Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/jm-visual" --no-audit --no-fund --ignore-scripts playwright@1.58.2

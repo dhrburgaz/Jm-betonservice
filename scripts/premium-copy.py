@@ -650,3 +650,263 @@ for slug, name in service_names.items():
     service_path.write_text(markup.replace("</head>", positioning_schema(graph, "jm-service-schema") + "</head>", 1), encoding="utf-8")
 
 print("JM positioning: website–business links, eight service graphs and three annotated work images.")
+
+# Distinct audience intent: boards compare work per building, not a single coating.
+# Reuse the approved chrome and classes, without cloning another landing page's content.
+from html import escape
+
+vve_route = "/voor-vve/"
+vve_url = origin + vve_route
+vve_name = "Voor VvE’s en beheerders"
+vve_title = "Balkonrenovatie en betonherstel voor VvE’s in Dordrecht | JM Betonservice"
+vve_description = (
+    "Bereid als VvE of beheerder balkonrenovatie en betonherstel in Dordrecht voor. "
+    "Vergelijk werk per balkon en gebruik de gratis opnamekaart."
+)
+business_page = root / "bedrijven/index.html"
+shell = business_page.read_text(encoding="utf-8")
+for pattern, replacement in (
+    (r"<title>[^<]+</title>", f"<title>{escape(vve_title)}</title>"),
+    (r'<meta name="description" content="[^"]+">', f'<meta name="description" content="{escape(vve_description)}">'),
+    (r'<meta property="og:title" content="[^"]+">', f'<meta property="og:title" content="{escape(vve_title)}">'),
+    (r'<meta property="og:description" content="[^"]+">', f'<meta property="og:description" content="{escape(vve_description)}">'),
+    (r'<meta property="og:url" content="[^"]+">', f'<meta property="og:url" content="{vve_url}">'),
+    (r'<link rel="canonical" href="[^"]+">', f'<link rel="canonical" href="{vve_url}">'),
+):
+    shell, n = re.subn(pattern, lambda _: replacement, shell)
+    assert n == 1, pattern
+
+shell, n = re.subn(r'<script type="application/ld\+json" id="jm-breadcrumb-schema">.*?</script>', "", shell, count=1, flags=re.S)
+assert n == 1
+crumb = {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": origin + "/"},
+        {"@type": "ListItem", "position": 2, "name": vve_name, "item": vve_url},
+    ],
+}
+shell = shell.replace("</head>", positioning_schema(crumb, "jm-breadcrumb-schema") + "</head>", 1)
+vve_main = """<main id="main">
+<nav class="breadcrumbs" aria-label="Broodkruimelpad"><div class="container"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Voor VvE’s en beheerders</span></li></ol></div></nav>
+<section class="page-hero" aria-labelledby="jm-vve-title"><div class="container page-hero__grid">
+<div><p class="eyebrow">Dordrecht en de Drechtsteden</p><h1 id="jm-vve-title">Balkonrenovatie en betonherstel voor VvE’s</h1>
+<p class="lead">Moeten meerdere balkons aan één gevel worden aangepakt? JM Betonservice helpt VvE’s en beheerders om eerst onderscheid te maken tussen schade aan het beton, aansluitingen die aandacht nodig hebben en een afwerklaag die aan vervanging toe is.</p>
+<div class="btn-row"><a class="btn btn--primary" href="/contact/?dienst=balkoncoatings&amp;doelgroep=bedrijf">Bespreek het balkonwerk</a><a class="btn btn--secondary" href="#jm-vve-opname">Gebruik de opnamekaart</a></div>
+</div></div></section>
+<section class="section section--tight" aria-labelledby="jm-vve-keuze"><div class="container">
+<h2 id="jm-vve-keuze">Welk werk hoort bij de gezamenlijke aanvraag?</h2>
+<ul class="checklist">
+<li><strong>De looplaag is versleten.</strong> Maak foto’s van slijtage, plassen bij de afvoer en de aansluiting met de deur. Kijk welke voorbereiding nodig kan zijn vóór een <a href="/diensten/balkoncoatings/">nieuwe balkonafwerking</a>.</li>
+<li><strong>De balkonrand, trede of onderzijde is beschadigd.</strong> Zet schade aan het beton apart op de lijst; een nieuwe coating is geen vervanging voor <a href="/diensten/betonreparatie/">betonherstel</a>.</li>
+<li><strong>De oorzaak van lekkage is nog onbekend.</strong> Noteer waar en wanneer vocht zichtbaar wordt. Gebruik het <a href="/tips-advies/betonrot-herkennen/">advies over zichtbare betonschade</a> als hulp bij het beschrijven, niet als diagnose.</li>
+</ul>
+</div></section>
+<section class="section section--tight" aria-labelledby="jm-vve-opname"><div class="container">
+<h2 id="jm-vve-opname">Opnamekaart per balkon: neem dezelfde punten op</h2>
+<p>Gebruik één regel per balkon en herkenbare fotonummers, bijvoorbeeld B01-overzicht en B01-detail. Een ontbrekende foto is geen bewijs dat een deel in orde is. Deel geen namen of andere gegevens van bewoners in de eerste inventarisatie.</p>
+<ol class="checklist"><li>Bouwdeel, verdieping of volgnummer</li><li>Zichtbare plek: vloer, rand, onderzijde, afvoer of drempel</li><li>Overzichtsfoto en detailfoto, gemaakt vanaf een veilige plek</li><li>Bereikbaarheid en eventuele beperking voor bewoners</li><li>Is de plek eerder hersteld, en wat is nog onbekend?</li></ol>
+<p><a class="text-link" href="/voor-vve/opnamekaart.txt" download>Download de lege opnamekaart (tekstbestand)</a></p>
+</div></section>
+<section class="section section--tight" aria-labelledby="jm-vve-offerte"><div class="container">
+<h2 id="jm-vve-offerte">Zo zijn offertes voor de vergadering vergelijkbaar</h2>
+<p>Laat iedere offerte aangeven welke balkons en bouwdelen zijn opgenomen, welk herstel en welke afwerking daarin zitten en hoe extra schade wordt afgestemd nadat delen zijn geopend. Vraag apart wie de toegang en bewonersinformatie regelt, wanneer balkons niet gebruikt kunnen worden en wat er bij oplevering wordt vastgelegd.</p>
+<p>Bekijk onze werkfoto’s van een <a href="/projecten/#balkonvloer-met-hekwerk">balkonvloer langs het hekwerk</a> en een <a href="/projecten/#buitentrap-langs-bakstenen-muur">buitentrap langs een bakstenen muur</a>. Dit zijn voorbeelden van details, geen vermelding van VvE-opdrachten.</p>
+<div class="btn-row"><a class="btn btn--primary" href="/contact/?dienst=balkoncoatings&amp;doelgroep=bedrijf">Leg uw balkonvraag voor</a><a class="btn btn--secondary" href="/contact/?dienst=betonreparatie&amp;doelgroep=bedrijf">Bespreek betonschade</a></div>
+</div></section></main>"""
+shell, n = re.subn(r'<main id="main">.*?</main>', lambda _: vve_main, shell, count=1, flags=re.S)
+assert n == 1 and "/bedrijven/" not in shell.split("<main", 1)[1].split("</main>", 1)[0]
+vve_dir = root / "voor-vve"
+vve_dir.mkdir()
+(vve_dir / "index.html").write_text(shell, encoding="utf-8")
+(vve_dir / "opnamekaart.txt").write_text("""JM Betonservice | Opnamekaart voor balkons en betonwerk
+https://www.jmbetonservice.nl/voor-vve/
+
+Een lege kaart om te kopiëren per balkon of bouwdeel.
+Noteer geen namen van bewoners. Uw waarnemingen vervangen geen inspectie.
+
+Balkon of bouwdeel / verdieping:
+Zichtbare schade en plek (vloer / rand / onderzijde / afvoer / deur):
+Overzichtsfoto en detailfoto (van een veilige plek):
+Toegang en beperking voor bewoners:
+Eerder uitgevoerd werk, indien bekend:
+Nog onbekend / te beoordelen:
+
+Samen af te spreken:
+1. Welke balkons en onderdelen horen bij dezelfde aanvraag?
+2. Wat is herstel, wat is afwerking en hoe wordt meerwerk afgestemd?
+3. Wie regelt toegang, planning en informatie voor bewoners?
+4. Wat wordt bij oplevering vastgelegd?
+""", encoding="utf-8")
+# Four context links, not a duplicate sitewide menu item or a new city page per variation.
+home_html = home.read_text(encoding="utf-8")
+old_vve_card = '<a class="text-link" href="/diensten/balkoncoatings/">Bekijk balkonrenovatie →</a></article><article><small>03 / ZAKELIJK</small>'
+new_vve_card = '<a class="text-link" href="/voor-vve/">Plan balkon- en betonwerk als VvE →</a></article><article><small>03 / ZAKELIJK</small>'
+assert home_html.count(old_vve_card) == 1
+home.write_text(home_html.replace(old_vve_card, new_vve_card, 1), encoding="utf-8")
+vve_links = [
+    (business_page, 'id="jm-bedrijfsvloer-planning"', "Gaat het om balkons van een VvE? Bekijk de gezamenlijke aanpak."),
+    (root / "diensten/balkoncoatings/index.html", 'id="jm-balkon-vve-plan"', "Gebruik onze opnamekaart voor meerdere balkons"),
+    (repair, 'id="jm-betonschade-inspectie"', "Schade in een appartementencomplex? Bereid de aanvraag voor als VvE."),
+]
+for page_path, target, label in vve_links:
+    data = page_path.read_text(encoding="utf-8")
+    main_start = data.index('<main id="main">')
+    pos = data.find(target, main_start)
+    assert pos != -1, page_path
+    # In each case place the new link after the surrounding first explanatory paragraph.
+    end = data.find("</p>", pos)
+    assert end != -1 and end < data.index("</main>", main_start), page_path
+    end += len("</p>")
+    assert f'href="{vve_route}"' not in data, page_path
+    updated = data[:end] + f'<p><a class="text-link" href="{vve_route}">{label}</a></p>' + data[end:]
+    page_path.write_text(updated, encoding="utf-8")
+
+assert vve_url not in page_nodes and crawler.can_fetch("Googlebot", vve_url)
+page_node = ET.SubElement(sitemap.getroot(), f"{{{sitemap_ns}}}url")
+ET.SubElement(page_node, f"{{{sitemap_ns}}}loc").text = vve_url
+sitemap.write(sitemap_path, encoding="utf-8", xml_declaration=True)
+print("JM VvE route: one indexable page, downloadable inventory, four links and service-specific quote routes.")
+
+# Distinguish an offer from a comparison guide, and a single property from a VvE request.
+# Keyword variants stay on their relevant canonical page, not copied city pages.
+search_framing = {
+    "/diensten/": (
+        "Vloeren, balkonwerk en betonherstel in Dordrecht | JM Betonservice",
+        "Kies betonreparatie, balkonrenovatie of een nieuwe vloer in Dordrecht. Bekijk per situatie welke dienst en welke uitleg bij uw aanvraag passen.",
+    ),
+    "/diensten/betonreparatie/": (
+        "Betonrot en betonreparatie in Dordrecht | JM Betonservice",
+        "Betonrot aan een balkonrand, trap of vloer laten herstellen in Dordrecht? Bekijk hoe JM de schade beoordeelt, wat de prijs bepaalt en welke foto’s helpen.",
+    ),
+    "/diensten/balkoncoatings/": (
+        "Balkonvloer renoveren in Dordrecht | JM Betonservice",
+        "Een betonnen balkonvloer laten renoveren of opnieuw coaten in Dordrecht? Bekijk het verschil tussen herstel en coating, de afwatering en de kostenfactoren.",
+    ),
+    "/diensten/epoxyvloeren/": (
+        "Epoxyvloer laten leggen in Dordrecht | JM Betonservice",
+        "Epoxyvloer voor uw garage, werkplaats of bedrijfsruimte in Dordrecht? Lees wat betonvoorbereiding, belasting, grip en heropening betekenen voor uw offerte.",
+    ),
+    "/tips-advies/betonrot-herkennen/": (
+        "Betonrot herkennen: drie signalen bij balkon of trap | JM Betonservice",
+        "Scheuren, roeststrepen of afbrokkelend beton? Bekijk drie geïllustreerde signalen en wat u vanaf een veilige plek kunt vastleggen voor een beoordeling.",
+    ),
+    "/tips-advies/balkonvloer-coaten/": (
+        "Balkonvloer coaten of eerst herstellen? | JM Betonservice",
+        "Loslatende coating, scheuren of plassen op uw balkonvloer? Lees welke klachten over de afwerking gaan en wanneer eerst onderzoek naar de ondergrond nodig is.",
+    ),
+    "/tips-advies/gietvloer-of-epoxyvloer/": (
+        "Gietvloer of epoxyvloer? Vergelijk opbouw en gebruik | JM Betonservice",
+        "Vergelijk een gietvloer, epoxy gietvloer en coating voor woning, garage of werkplaats: ondergrond, afwerking en hoe u offertes naast elkaar legt.",
+    ),
+}
+for route, (title, desc) in search_framing.items():
+    path = root / route.strip("/") / "index.html"
+    html = path.read_text(encoding="utf-8")
+    fields = {
+        r"<title>[^<]+</title>": f"<title>{escape(title)}</title>",
+        r'<meta name="description" content="[^"]+">': f'<meta name="description" content="{escape(desc)}">',
+        r'<meta property="og:title" content="[^"]+">': f'<meta property="og:title" content="{escape(title)}">',
+        r'<meta property="og:description" content="[^"]+">': f'<meta property="og:description" content="{escape(desc)}">',
+    }
+    for pattern, replacement in fields.items():
+        html, n = re.subn(pattern, lambda _:replacement, html)
+        assert n == 1, (route, pattern)
+    path.write_text(html, encoding="utf-8")
+
+# A short navigation block by problem, placed before the full list of eight services.
+choose = """<section class="section section--tight" aria-labelledby="jm-zoekkeuze"><div class="container">
+<h2 id="jm-zoekkeuze">Van uw situatie naar de juiste dienst</h2>
+<p>Is het beton beschadigd, is alleen de afwerking versleten of wilt u een vloer met andere eigenschappen? Begin bij het verschil; dat bepaalt welk werk u aanvraagt.</p>
+<ul class="checklist">
+<li><strong>Los beton of roestsporen:</strong> kies <a href="/diensten/betonreparatie/">betonrot laten herstellen in Dordrecht</a> voor een beoordeling of <a href="/tips-advies/betonrot-herkennen/">bekijk eerst de signalen van betonrot</a>.</li>
+<li><strong>Versleten balkonvloer:</strong> bekijk <a href="/diensten/balkoncoatings/">balkonvloer renoveren of coaten</a> voor één balkon. Voor hetzelfde werk aan meerdere woningen start u bij <a href="/voor-vve/">balkonwerk voor VvE’s en beheerders</a>.</li>
+<li><strong>Garage of werkplaats:</strong> zoek gericht naar <a href="/diensten/epoxyvloeren/">een epoxyvloer laten leggen</a>, naar <a href="/diensten/vloercoatings/">een bestaande garagevloer opnieuw coaten</a> of <a href="/tips-advies/gietvloer-of-epoxyvloer/">vergelijk de vloeropbouw voordat u kiest</a>.</li>
+</ul></div></section>"""
+hub = root / "diensten/index.html"
+html = hub.read_text(encoding="utf-8")
+start = html.index('<section class="page-hero"')
+end = html.index("</section>", start) + len("</section>")
+hub.write_text(html[:end] + choose + html[end:], encoding="utf-8")
+
+# Add distinct, actionable links from each research page to the existing price section.
+handoffs = {
+    "betonrot-herkennen": (
+        "/diensten/betonreparatie/#price-title",
+        "Bekijk wat betonrot laten repareren kost",
+        "De prijs hangt onder meer af van bereikbaarheid, diepte en toestand van de wapening.",
+    ),
+    "balkonvloer-coaten": (
+        "/diensten/balkoncoatings/#price-title",
+        "Bekijk welke kosten bij balkonrenovatie meespelen",
+        "Vergelijk niet alleen de nieuwe laag: voorbereiding, herstel en aansluitingen kunnen verschillen.",
+    ),
+    "gietvloer-of-epoxyvloer": (
+        "/diensten/epoxyvloeren/#price-title",
+        "Bekijk de kostenfactoren van een epoxyvloer voor een garage of werkplaats",
+        "Zet een offerte voor een dunne coating niet naast een offerte voor een volledig vloersysteem zonder de voorbereiding mee te tellen.",
+    ),
+}
+for name, (href, label, lead) in handoffs.items():
+    path = root / "tips-advies" / name / "index.html"
+    html = path.read_text(encoding="utf-8")
+    assert html.count("</main>") == 1 and href not in html, name
+    band = (f'<section class="section section--tight" aria-labelledby="jm-kostenpad">'
+            f'<div class="container"><h2 id="jm-kostenpad">Van uitleg naar een prijsvoorstel</h2>'
+            f'<p>{lead} <a href="{href}">{label}</a>.</p></div></section>')
+    path.write_text(html.replace("</main>", band + "</main>", 1), encoding="utf-8")
+print("JM search intent: seven distinct snippets, a service chooser and three advice-to-cost paths.")
+
+# Put the authentic visual examples within reach without inventing case history.
+portfolio_markup = portfolio.read_text(encoding="utf-8")
+work_grid = '<div class="jm-work-grid">'
+assert portfolio_markup.count(work_grid) == 1
+archive_nav = """<nav aria-label="Kies een werkfoto">
+<p>Direct naar:</p><ul class="checklist">
+<li><a href="#buitentrap-langs-bakstenen-muur">Buitentrap en betonnen trederanden</a></li>
+<li><a href="#balkonvloer-met-hekwerk">Balkonvloer langs het hekwerk</a></li>
+<li><a href="#grijze-bedrijfsvloer">Vloer in een bedrijfsruimte</a></li>
+</ul></nav>"""
+portfolio_markup = portfolio_markup.replace(work_grid, archive_nav + work_grid, 1)
+archive_photos = (
+    ("buitentrap-langs-bakstenen-muur", "F34", "de buitentrap"),
+    ("balkonvloer-met-hekwerk", "F02", "de balkonvloer"),
+    ("grijze-bedrijfsvloer", "F13", "de bedrijfsvloer"),
+)
+for fragment, photo, label in archive_photos:
+    card = re.compile(rf'(<article\b[^>]*\bid="{fragment}"[^>]*>)(.*?)(</article>)', re.S)
+    matches = list(card.finditer(portfolio_markup))
+    assert len(matches) == 1 and f'data-photo="{photo}"' in matches[0][2], fragment
+    image = re.search(r'<img\b[^>]*\bsrc="([^"]+)"', matches[0][2])[1]
+    assert re.fullmatch(rf"/_astro/{photo}\.[A-Za-z0-9_-]+\.jpe?g", image)
+    zoom = f'<p><a class="text-link" href="{image}">Open de grotere foto van {label}</a></p>'
+    assert matches[0][2].endswith("</div>"), fragment
+    portfolio_markup, n = card.subn(lambda m: m[1] + m[2][:-6] + zoom + "</div>" + m[3], portfolio_markup)
+    assert n == 1
+portfolio.write_text(portfolio_markup, encoding="utf-8")
+
+# A reader and a crawler can follow the same connection from archival/guide content
+# to the service referenced in the visible links. No invented authors or dates.
+info_pages = {
+    "/tips-advies/betonrot-herkennen/": ("betonreparatie", "balkoncoatings"),
+    "/tips-advies/balkonvloer-coaten/": ("balkoncoatings",),
+    "/tips-advies/gietvloer-of-epoxyvloer/": ("gietvloeren", "epoxyvloeren", "vloercoatings"),
+    "/voor-vve/": ("balkoncoatings", "betonreparatie"),
+    "/projecten/": ("betonreparatie", "balkoncoatings", "epoxyvloeren"),
+}
+for route, subjects in info_pages.items():
+    page_path = root / route.strip("/") / "index.html"
+    markup = page_path.read_text(encoding="utf-8")
+    page_url = origin + route
+    refs = []
+    for slug in subjects:
+        target = f"/diensten/{slug}/"
+        assert f'href="{target}"' in markup.split("<main",1)[1].split("</main>",1)[0], (route, slug)
+        refs.append({"@id": origin + target + "#service"})
+    node = {"@context": "https://schema.org", "@type": "WebPage",
+            "@id": page_url + "#webpage", "url": page_url,
+            "name": unescape(re.search(r'<title>([^<]+)</title>', markup)[1]),
+            "isPartOf": {"@id": website_id}, "publisher": {"@id": organization_id},
+            "inLanguage": "nl-NL", "about": refs}
+    assert 'id="jm-editorial-schema"' not in markup
+    page_path.write_text(markup.replace("</head>", positioning_schema(node, "jm-editorial-schema") + "</head>", 1), encoding="utf-8")
+print("JM archive navigation and enlarged work photos, plus five evidence-to-service schema connections.")

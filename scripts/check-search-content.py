@@ -213,3 +213,57 @@ for slug in services:
         photo, fragment = evidence[slug]
         assert f'data-photo="{photo}"' in hero and f'href="/projecten/#{fragment}"' in hero, slug
 print("Eight service graphs match what readers see; three hero captions link to the right real photo PASS.")
+
+vve_route = "/voor-vve/"
+vve = read(vve_route)
+assert origin + vve_route in urls
+assert 'id="jm-vve-opname"' in vve and 'id="jm-vve-offerte"' in vve
+for source in ("/", "/bedrijven/", "/diensten/balkoncoatings/", "/diensten/betonreparatie/"):
+    assert f'href="{vve_route}"' in read(source), source
+for href in ("/contact/?dienst=balkoncoatings&amp;doelgroep=bedrijf",
+             "/contact/?dienst=betonreparatie&amp;doelgroep=bedrijf",
+             "/projecten/#balkonvloer-met-hekwerk", "/projecten/#buitentrap-langs-bakstenen-muur"):
+    assert f'href="{href}"' in vve, href
+assert 'href="/voor-vve/opnamekaart.txt" download' in vve
+worksheet = (root / "voor-vve/opnamekaart.txt").read_text(encoding="utf-8")
+assert "Nog onbekend / te beoordelen:" in worksheet and "geen namen van bewoners" in worksheet
+print("VvE audience page, inventory download, evidence and quote routes PASS.")
+
+chooser = read("/diensten/").split('aria-labelledby="jm-zoekkeuze"', 1)[1].split("</section>", 1)[0]
+for path in ("/diensten/betonreparatie/", "/tips-advies/betonrot-herkennen/", "/diensten/balkoncoatings/",
+             "/voor-vve/", "/diensten/epoxyvloeren/", "/diensten/vloercoatings/", "/tips-advies/gietvloer-of-epoxyvloer/"):
+    assert f'href="{path}"' in chooser and origin + path in urls, path
+for article, service, term in (
+    ("betonrot-herkennen", "betonreparatie", "Betonrot en betonreparatie in Dordrecht"),
+    ("balkonvloer-coaten", "balkoncoatings", "Balkonvloer renoveren in Dordrecht"),
+    ("gietvloer-of-epoxyvloer", "epoxyvloeren", "Epoxyvloer laten leggen in Dordrecht"),
+):
+    advisory = read(f"/tips-advies/{article}/")
+    offer = read(f"/diensten/{service}/")
+    assert advisory.count('id="jm-kostenpad"') == 1
+    assert f'href="/diensten/{service}/#price-title"' in advisory
+    assert offer.count('id="price-title"') == 1
+    assert f"<title>{term} | JM Betonservice</title>" in offer
+    assert term not in re.search(r"<title>(.*?)</title>", advisory)[1]
+print("Search framing PASS: unique intent titles, problem chooser, and three valid advice-to-price anchors.")
+
+for route in ("/tips-advies/betonrot-herkennen/", "/tips-advies/balkonvloer-coaten/",
+              "/tips-advies/gietvloer-of-epoxyvloer/", "/projecten/", "/voor-vve/"):
+    markup = read(route)
+    context = json_ld(markup, "jm-editorial-schema")
+    assert context["url"] == origin + route
+    assert context["isPartOf"] == {"@id": website["@id"]}
+    assert context["publisher"] == {"@id": business["@id"]}
+    assert context["about"]
+    for service in context["about"]:
+        service_url = service["@id"].removesuffix("#service")
+        assert service_url in urls and f'href="{urlsplit(service_url).path}"' in markup, route
+portfolio = read("/projecten/")
+for fragment, image in (("buitentrap-langs-bakstenen-muur", "F34"),
+                        ("balkonvloer-met-hekwerk", "F02"),
+                        ("grijze-bedrijfsvloer", "F13")):
+    assert f'href="#{fragment}"' in portfolio
+    card = re.search(fr'<article\b[^>]*id="{fragment}"[^>]*>(.*?)</article>', portfolio, re.S)[1]
+    enlargement = re.search(r'<a class="text-link" href="(/_astro/[^"]+)">Open de grotere foto', card)[1]
+    assert enlargement.startswith(f"/_astro/{image}.") and (root / enlargement.lstrip("/")).is_file()
+print("Five linked knowledge pages and three factual portfolio navigation/enlargement routes PASS.")
