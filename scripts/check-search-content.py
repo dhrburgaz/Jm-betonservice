@@ -118,3 +118,9 @@ for source in ("/tips-advies/", "/tips-advies/balkonvloer-coaten/",
                "/diensten/betonreparatie/", "/diensten/balkoncoatings/"):
     assert f'href="{route}"' in read(source), source
 print("Concrete damage advice is canonical, linked and connected to the quote form PASS.")
+
+gallery = re.search(r'<div id="jm-betonrot-illustraties"[^>]*>(.*?)</div>', advice, re.S)
+assert gallery and gallery[1].count('<svg ') == 3 and gallery[1].count('<figcaption>') == 3
+assert all(f'<strong>{label}</strong>' in gallery[1] for label in ('Roestspoor', 'Scheur', 'Weggebrokkeld beton'))
+assert 'Schematische voorbeelden, geen projectfoto’s.' in advice
+print("Three accessible original damage illustrations in the advice page PASS.")
