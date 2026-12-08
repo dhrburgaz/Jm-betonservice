@@ -133,5 +133,23 @@ const { chromium } = require("playwright");
       await page.close();
     }
 
+    for (const width of [320, 390, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.route("**/*", route => new URL(route.request().url()).origin === origin
+        ? route.continue()
+        : route.abort());
+      await page.goto(origin + "/diensten/");
+      await page.getByRole("link", { name: /Bekijk vloercoatings op bestaand beton/ }).click();
+      await page.waitForURL(origin + "/diensten/vloercoatings/");
+      const section = page.locator('section[aria-labelledby="jm-garagevloer-opnieuw"]');
+      assert(await section.isVisible());
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await section.getByRole("link", { name: "Bespreek uw garagevloer" }).click();
+      await page.waitForURL(origin + "/contact/?dienst=vloercoatings");
+      await page.waitForFunction(() => document.querySelector("#f-dienst")?.value === "Vloercoating");
+      console.log("Diensten naar garagecoating en offerte", width, "OK");
+      await page.close();
+    }
+
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });
