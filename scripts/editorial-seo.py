@@ -4,6 +4,67 @@ from xml.sax.saxutils import escape
 root=Path(sys.argv[1])
 cfg=json.loads("{\"common\":{\"Zuid-Holland, Zeeland en richting Amsterdam\":\"Zuid-Holland, Zeeland en de regio Amsterdam\",\"De website wordt als statische preview aangeboden via GitHub Pages.\":\"De website wordt gehost via GitHub Pages.\",\"Deze preview is niet bedoeld voor gepersonaliseerde advertenties.\":\"Deze website gebruikt geen gepersonaliseerde advertenties.\",\"door deze afrondingspatch geen analyse- of marketingcookies toegevoegd.\":\"geen analyse- of marketingcookies door JM Betonservice geplaatst.\",\"Een zakelijk e-mailadres wordt toegevoegd zodra dit is ingericht.\":\"U kunt ook mailen naar <a href=\\\"mailto:info@jmbetonservice.nl\\\">info@jmbetonservice.nl</a>.\",\"KvK 67385524<a href=\\\"tel:+31648381164\\\" style=\\\"display:block\\\">06 48 38 11 64</a>\":\"KvK 67385524<a href=\\\"tel:+31648381164\\\" style=\\\"display:block\\\">06 48 38 11 64</a><a href=\\\"mailto:info@jmbetonservice.nl\\\" style=\\\"display:block;overflow-wrap:anywhere\\\">info@jmbetonservice.nl</a>\"},\"per\":{\"index.html\":{\"Uw vloer strak afgewerkt. Uw beton zorgvuldig hersteld.\":\"Strakke vloeren. Vakkundig betonherstel.\",\"Een nieuwe gietvloer, uw balkon laten aanpakken of beschadigd beton laten herstellen? JM Betonservice denkt met u mee over de mogelijkheden. Met 16 jaar praktijkervaring.\":\"JM Betonservice is uw specialist in gietvloeren, balkonafwerking en betonreparatie. Met 16 jaar praktijkervaring verzorgen wij vloer- en betonwerk voor woningen en bedrijven.\",\"Uw balkon aanpakken\":\"Balkonrenovatie\",\"Een strakke vloer die past bij uw ruimte, wensen en dagelijks gebruik.\":\"Een naadloze vloerafwerking, afgestemd op uw interieur en dagelijks gebruik.\",\"JM Betonservice is een jong bedrijf met veel praktijkervaring in vloer- en betonwerk. Wij bespreken wat bij uw situatie past.\":\"Bij JM Betonservice combineren we 16 jaar praktijkervaring met aandacht voor de ondergrond, voorbereiding en afwerking.\",\"We leggen uit welke werkzaamheden mogelijk zijn.\":\"U krijgt advies over de voorbereiding, afwerking of reparatie.\",\"Vertel ons over uw klus. Wij denken met u mee.\":\"Een nieuw vloer- of betonproject?\",\"Een nieuwe vloer, een balkon dat aandacht nodig heeft of beschadigd beton? Neem contact op en vertel kort wat er speelt.\":\"Vraag een offerte aan voor uw vloer, balkon of betonreparatie. Stuur een korte omschrijving en foto's van de huidige situatie.\"},\"over-ons/index.html\":{\"Een jong bedrijf. Gebouwd op 16 jaar praktijkervaring.\":\"16 jaar vakervaring in vloer- en betonwerk.\",\"Vakervaring als uitgangspunt\":\"Vakmanschap begint bij de ondergrond\",\"We helpen de vraag duidelijk te krijgen voordat het werk wordt besproken.\":\"Wij adviseren over de afwerking in relatie tot belasting, onderhoud en planning.\",\"We leggen uit welke werkzaamheden relevant kunnen zijn, welke informatie nog nodig is en waarom een bepaalde aanpak afhangt van de situatie.\":\"U krijgt uitleg over de voorgestelde voorbereiding, materialen en afwerking, zodat u weet waarvoor u kiest.\"},\"diensten/balkoncoatings/index.html\":{\"Uw balkonvloer weer netjes afgewerkt\":\"Balkonrenovatie en balkoncoatings\",\"We doen geen algemene toezegging dat iedere coating automatisch een balkon waterdicht of veilig maakt.\":\"Waterdichtheid en veiligheid vragen om beoordeling van de volledige balkonopbouw, niet alleen de afwerklaag.\"},\"diensten/betonreparatie/index.html\":{\"Betonreparatie begint bij het begrijpen van de schade\":\"Betonreparatie voor beschadigd beton\",\"Daarna bespreken we of en hoe JM Betonservice kan helpen.\":\"Zo kunnen wij gericht adviseren over de benodigde beoordeling en herstelwerkzaamheden.\"},\"bedrijven/index.html\":{\"Een vloer voor uw bedrijf. Passend bij het gebruik.\":\"Bedrijfsvloeren voor werkplaatsen en bedrijfsruimtes.\",\"Dat helpt bij het gesprek over de mogelijkheden.\":\"Zo kunnen wij de vereiste eigenschappen van de vloer beoordelen.\"},\"werkwijze/index.html\":{\"Een duidelijke aanpak, van eerste vraag tot voorstel.\":\"Van eerste contact naar een duidelijk voorstel.\",\"Aan de hand van de informatie kan worden besproken welke voorbereiding en afwerking passend kunnen zijn.\":\"Wij adviseren over de voorbereiding van de ondergrond en de passende afwerking.\"},\"contact/index.html\":{\"Aanvragen verlopen momenteel via WhatsApp. U kunt ons wel bellen om uw klus te bespreken.\":\"Vraag een offerte aan via WhatsApp of mail rechtstreeks naar <a href=\\\"mailto:info@jmbetonservice.nl\\\">info@jmbetonservice.nl</a>. Telefonisch overleggen kan ook.\",\"Zodra een formulierontvanger is aangesloten, kunnen de foto's met het formulier worden meegestuurd.\":\"U kunt uw foto's ook als bijlage mailen naar info@jmbetonservice.nl.\"},\"projecten/index.html\":{\"De foto's geven een indruk van uiteenlopende werkzaamheden.\":\"Bekijk voorbeelden van vloerafwerking, balkonwerk en voorbereiding van de ondergrond.\"}},\"titles\":{\"index.html\":[\"Gietvloeren, balkonrenovatie & betonreparatie | JM Betonservice\",\"Gietvloeren, balkonrenovatie en betonreparatie in Zuid-Holland, Zeeland en regio Amsterdam. 16 jaar praktijkervaring. Vraag uw offerte aan.\"],\"diensten/gietvloeren/index.html\":[\"Gietvloer laten aanbrengen | JM Betonservice\",\"Gietvloeren voor woningen en bedrijven in Zuid-Holland, Zeeland en regio Amsterdam. Advies over ondergrond, voorbereiding en afwerking.\"],\"diensten/balkoncoatings/index.html\":[\"Balkonrenovatie & balkoncoating | JM Betonservice\",\"Balkonvloer renoveren of coaten? JM Betonservice adviseert over voorbereiding, herstel en afwerking in Zuid-Holland, Zeeland en regio Amsterdam.\"],\"diensten/betonreparatie/index.html\":[\"Betonreparatie & betonherstel | JM Betonservice\",\"Betonschade, scheuren of beschadigde betonranden? Bespreek betonreparatie met JM Betonservice in Zuid-Holland, Zeeland en regio Amsterdam.\"],\"bedrijven/index.html\":[\"Bedrijfsvloeren & epoxyvloeren | JM Betonservice\",\"Vloerafwerking voor werkplaatsen, garages en bedrijfsruimtes. Actief in Zuid-Holland, Zeeland en regio Amsterdam. Vraag een zakelijke offerte aan.\"],\"contact/index.html\":[\"Offerte aanvragen | JM Betonservice\",\"Vraag een offerte aan voor gietvloeren, balkonrenovatie of betonreparatie. Bel 06 48 38 11 64 of mail info@jmbetonservice.nl.\"]}}")
 origin="https://www.jmbetonservice.nl/"
+# Informational search intent, distinct from the existing paid-work service
+# page. Generate before canonical/sitemap/breadcrumb processing so all inherit
+# the same rules as the existing guides.
+advice_route = "/tips-advies/betonrot-herkennen/"
+advice_title = "Betonrot herkennen: schade aan balkon of trap"
+advice_desc = (
+    "Scheuren, roeststrepen of losse betondelen? Lees wat u kunt vastleggen, "
+    "wanneer u een deskundige inschakelt en hoe u JM om betonreparatie vraagt."
+)
+shell = (root / "tips-advies/gietvloer-of-epoxyvloer/index.html").read_text(encoding="utf-8")
+page_title = html.escape(advice_title + " | JM Betonservice")
+shell, changed = re.subn(r"<title>.*?</title>", lambda m: f"<title>{page_title}</title>", shell, count=1)
+assert changed == 1
+for attr, key, value in (
+    ("name", "description", html.escape(advice_desc)),
+    ("property", "og:title", page_title),
+    ("property", "og:description", html.escape(advice_desc)),
+):
+    shell, changed = re.subn(fr'<meta {attr}="{key}" content="[^"]*">',
+                            lambda m: f'<meta {attr}="{key}" content="{value}">', shell, count=1)
+    assert changed == 1, key
+
+advice = f"""<main id="main">
+<nav class="breadcrumbs" aria-label="Broodkruimelpad"><div class="container"><ol>
+<li><a href="/">Home</a></li><li><a href="/tips-advies/">Tips &amp; advies</a></li>
+<li><span aria-current="page">Betonrot herkennen</span></li></ol></div></nav>
+<section class="page-hero" aria-labelledby="page-title"><div class="container">
+<p class="eyebrow">Praktisch betonadvies</p><h1 id="page-title">{html.escape(advice_title)}</h1>
+<p class="lead">Een roeststreep onder het balkon, een scheur of een afgebrokkelde trederand? Lees wat u kunt vastleggen, wat u beter niet zelf doet en welke informatie helpt bij een beoordeling.</p>
+</div></section>
+<section class="section"><div class="container article"><div class="prose">
+<div class="info-box" id="jm-betonrot-veiligheid"><h2>Eerst veilig blijven</h2>
+<p>Vallen er stukken naar beneden of ziet u een plotselinge vervorming? Gebruik het balkon of de trap niet, blijf uit de ruimte eronder en meld het direct bij de eigenaar, verhuurder of VvE-beheerder. Laat de constructie beoordelen door een deskundige. Ga niet op of onder het bouwdeel staan om foto’s te maken.</p></div>
+
+<h2>Drie signalen om te laten bekijken</h2>
+<ul class="checklist">
+<li><strong>Roestsporen:</strong> kijk vanaf een veilige plek of het spoor uit een scheur lijkt te komen. Een streep onder metalen hekwerk kan ook van het hek zelf komen.</li>
+<li><strong>Scheuren:</strong> noteer of de scheur langs de rand, in een trede of bij de aansluiting op de gevel zit. Vertel wanneer u hem voor het eerst zag en of hij verandert.</li>
+<li><strong>Los of weggebrokkeld beton:</strong> geef door aan welke kant het beton loslaat en of er metaal zichtbaar is. Trek geen stukken los en probeer de plek niet zelf open te hakken.</li>
+</ul>
+<p>Bij betonrot tast roest de stalen wapening aan. Een foto kan een zichtbaar signaal vastleggen, maar niet aantonen wat er onder de afwerking zit of of het bouwdeel veilig is.</p>
+
+<h2 id="jm-betonschade-fotos">Welke foto’s en gegevens helpen?</h2>
+<ol>
+<li><strong>Overzicht:</strong> het hele balkon, de galerij of de trap vanaf een veilige plek. Zorg dat duidelijk is waar de schade zit ten opzichte van de gevel of toegang.</li>
+<li><strong>Detail:</strong> zoom veilig in op de scheur, roeststreep of afgebrokkelde rand. Annoteer desnoods achteraf op de foto welke plek u bedoelt.</li>
+<li><strong>Context:</strong> vermeld de plaats, verdieping, wanneer u de schade opmerkte, eventuele lekkage en of het bij meerdere balkons of treden speelt.</li>
+</ol>
+<p>Zijn de details niet veilig te fotograferen? Stuur een overzicht en beschrijf wat u ziet. Bij meerdere balkons kunt u de foto’s nummeren per bouwdeel, zonder namen van bewoners mee te sturen.</p>
+
+<h2>Herstellen of alleen opnieuw afwerken?</h2>
+<p>Een nieuwe coating kan een versleten afwerking vervangen, maar herstelt geen aangetast beton. Laat eerst bepalen welk deel aandacht nodig heeft. Bekijk <a href="/diensten/betonreparatie/">betonreparatie in Dordrecht</a> of lees wat er bij <a href="/diensten/balkoncoatings/">balkonrenovatie</a> komt kijken.</p>
+<div class="btn-row"><a class="btn btn--primary" href="/contact/?dienst=betonreparatie">Leg uw betonschade voor aan JM</a></div>
+<p>Meer achtergrond: <a href="https://www.eigenhuis.nl/problemenwijzer/betonrot">Vereniging Eigen Huis over betonrot</a>.</p>
+</div></div></section></main>"""
+shell, changed = re.subn(r'<main id="main">.*?</main>', lambda m: advice, shell, count=1, flags=re.S)
+assert changed == 1
+target = root / advice_route.strip("/") / "index.html"
+target.parent.mkdir()
+target.write_text(shell, encoding="utf-8")
+
 urls=[]
 for p in sorted(root.rglob("*.html")):
     rel=p.relative_to(root).as_posix()
@@ -318,3 +379,26 @@ gallery.write_text(source.replace(link_tail,
     '<a href="/diensten/balkoncoatings/">balkonrenovatie en balkoncoatings</a>. '
     'Ziet u beschadigd beton? Lees over <a href="/diensten/betonreparatie/">betonherstel en betonrot</a>.</p>', 1),
     encoding="utf-8")
+
+# Crawlable contextual entries alongside the existing sales and advice pages.
+for path, anchor, label in [
+    ('diensten/betonreparatie/index.html', '<h2>Wat voor schade ziet u?</h2>',
+     'Lees hoe u signalen van betonrot herkent en vastlegt'),
+    ('diensten/balkoncoatings/index.html', '<h2>Wanneer is voorbereiding of herstel nodig?</h2>',
+     'Lees wat u kunt doen bij roestsporen of losse balkonranden'),
+    ('tips-advies/balkonvloer-coaten/index.html', '>Meer uitleg</h2>',
+     'Betonrot vermoeden onder uw balkon? Lees welke signalen u veilig kunt vastleggen'),
+]:
+    page = root / path
+    source = page.read_text(encoding="utf-8")
+    assert source.count(anchor) == 1, path
+    page.write_text(source.replace(anchor, anchor + f'<p><a href="{advice_route}">{label}</a>.</p>', 1), encoding="utf-8")
+hub = root / 'tips-advies/index.html'
+source = hub.read_text(encoding="utf-8")
+anchor = '<ul class="cards cards--plain">'
+assert source.count(anchor) == 1
+card = ('<li class="card card--text"><h3>Betonrot herkennen</h3>'
+        '<p>Roeststrepen, scheuren of losse stukken? Lees wat u veilig kunt vastleggen en wanneer u hulp inschakelt.</p>'
+        f'<a class="text-link" href="{advice_route}">Lees het betonrotadvies '
+        '<span class="arrow" aria-hidden="true">→</span></a></li>')
+hub.write_text(source.replace(anchor, anchor + card, 1), encoding="utf-8")

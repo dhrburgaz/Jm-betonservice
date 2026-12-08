@@ -105,5 +105,23 @@ const { chromium } = require("playwright");
       await page.close();
     }
 
+    for (const width of [320, 390, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.route("**/*", route => new URL(route.request().url()).origin === origin
+        ? route.continue()
+        : route.abort());
+      await page.goto(origin + "/diensten/betonreparatie/");
+      await page.locator('a[href="/tips-advies/betonrot-herkennen/"]').click();
+      await page.waitForURL(origin + "/tips-advies/betonrot-herkennen/");
+      assert.equal(await page.locator("main h1").innerText(), "Betonrot herkennen: schade aan balkon of trap");
+      assert(await page.locator("#jm-betonrot-veiligheid").isVisible());
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.locator('main a[href="/contact/?dienst=betonreparatie"]').click();
+      await page.waitForURL(origin + "/contact/?dienst=betonreparatie");
+      await page.waitForFunction(() => document.querySelector("#f-dienst")?.value === "Betonreparatie");
+      console.log("Betonrotadvies en gekozen offertedienst", width, "OK");
+      await page.close();
+    }
+
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });
