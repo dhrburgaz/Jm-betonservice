@@ -110,7 +110,18 @@ const { chromium } = require("playwright");
       await page.route("**/*", route => new URL(route.request().url()).origin === origin
         ? route.continue()
         : route.abort());
-      await page.goto(origin + "/diensten/betonreparatie/");
+      await page.goto(origin + "/");
+      const archiveAdvice = page.locator("#jm-betonschade-werk");
+      await archiveAdvice.locator('a[href="/projecten/#buitentrap-langs-bakstenen-muur"]').click();
+      await page.waitForURL(origin + "/projecten/#buitentrap-langs-bakstenen-muur");
+      assert(await page.locator("#buitentrap-langs-bakstenen-muur").isVisible());
+      await page.goto(origin + "/");
+      await archiveAdvice.locator('a[href="/diensten/betonreparatie/"]').click();
+      await page.waitForURL(origin + "/diensten/betonreparatie/");
+      const assessment = page.locator("#jm-betonschade-inspectie");
+      assert(await assessment.isVisible());
+      assert.match(await assessment.innerText(), /Is een bezoek nodig/);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.locator('a[href="/tips-advies/betonrot-herkennen/"]').click();
       await page.waitForURL(origin + "/tips-advies/betonrot-herkennen/");
       assert.equal(await page.locator("main h1").innerText(), "Betonrot herkennen: schade aan balkon of trap");
