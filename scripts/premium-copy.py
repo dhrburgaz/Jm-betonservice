@@ -456,3 +456,70 @@ renew = (
     '</div></section>'
 )
 coatings.write_text(source.replace(anchor, renew + anchor, 1), encoding="utf-8")
+
+# Add a small set of real work photos to the existing, submitted page sitemap.
+# Derive JPEGs from the actual HTML output: regenerated Astro hashes need no
+# manual changes. Only list images visibly shown on the associated page.
+from html.parser import HTMLParser
+from urllib.robotparser import RobotFileParser
+from xml.etree import ElementTree as ET
+
+class WorkPhotoSources(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.figures = []
+        self.sources = {}
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == "figure":
+            self.figures.append(values.get("data-photo"))
+        elif tag == "img" and self.figures and self.figures[-1]:
+            if (values.get("alt") or "").strip():
+                self.sources.setdefault(self.figures[-1], set()).add(values.get("src", ""))
+
+    def handle_endtag(self, tag):
+        if tag == "figure" and self.figures:
+            self.figures.pop()
+
+photo_routes = {
+    "/": ("F44",),
+    "/projecten/": ("F02", "F34", "F13", "F44"),
+    "/diensten/balkoncoatings/": ("F02",),
+    "/diensten/betonreparatie/": ("F34",),
+    "/diensten/epoxyvloeren/": ("F13",),
+}
+sitemap_ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+image_ns = "http://www.google.com/schemas/sitemap-image/1.1"
+origin = "https://www.jmbetonservice.nl"
+sitemap_path = root / "sitemap.xml"
+sitemap = ET.parse(sitemap_path)
+ET.register_namespace("", sitemap_ns)
+ET.register_namespace("image", image_ns)
+page_nodes = {entry.findtext(f"{{{sitemap_ns}}}loc"): entry
+              for entry in sitemap.getroot().findall(f"{{{sitemap_ns}}}url")}
+crawler = RobotFileParser()
+crawler.parse((root / "robots.txt").read_text(encoding="utf-8").splitlines())
+for route, photo_ids in photo_routes.items():
+    page_url = origin + route
+    assert page_url in page_nodes and crawler.can_fetch("Googlebot", page_url), route
+    parser = WorkPhotoSources()
+    parser.feed((root / route.lstrip("/") / "index.html").read_text(encoding="utf-8"))
+    parser.close()
+    entry = page_nodes[page_url]
+    for existing in entry.findall(f"{{{image_ns}}}image"):
+        entry.remove(existing)
+    for photo_id in photo_ids:
+        sources = parser.sources.get(photo_id, set())
+        assert len(sources) == 1, (route, photo_id, sources)
+        asset_url, = sources
+        assert re.fullmatch(rf"/_astro/{photo_id}\.[A-Za-z0-9_-]+\.jpe?g", asset_url), asset_url
+        asset = (root / asset_url.lstrip("/")).resolve()
+        assert asset.is_relative_to(root.resolve()) and asset.is_file(), asset_url
+        with asset.open("rb") as source_file:
+            assert source_file.read(3) == b"\xff\xd8\xff", asset_url
+        public_image = origin + asset_url
+        assert crawler.can_fetch("Googlebot-Image", public_image), public_image
+        image = ET.SubElement(entry, f"{{{image_ns}}}image")
+        ET.SubElement(image, f"{{{image_ns}}}loc").text = public_image
+sitemap.write(sitemap_path, encoding="utf-8", xml_declaration=True)
