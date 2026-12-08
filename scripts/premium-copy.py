@@ -650,3 +650,119 @@ for slug, name in service_names.items():
     service_path.write_text(markup.replace("</head>", positioning_schema(graph, "jm-service-schema") + "</head>", 1), encoding="utf-8")
 
 print("JM positioning: website–business links, eight service graphs and three annotated work images.")
+
+# Distinct audience intent: boards compare work per building, not a single coating.
+# Reuse the approved chrome and classes, without cloning another landing page's content.
+from html import escape
+
+vve_route = "/voor-vve/"
+vve_url = origin + vve_route
+vve_name = "Voor VvE’s en beheerders"
+vve_title = "Balkonrenovatie en betonherstel voor VvE’s in Dordrecht | JM Betonservice"
+vve_description = (
+    "Bereid als VvE of beheerder balkonrenovatie en betonherstel in Dordrecht voor. "
+    "Vergelijk werk per balkon en gebruik de gratis opnamekaart."
+)
+business_page = root / "bedrijven/index.html"
+shell = business_page.read_text(encoding="utf-8")
+for pattern, replacement in (
+    (r"<title>[^<]+</title>", f"<title>{escape(vve_title)}</title>"),
+    (r'<meta name="description" content="[^"]+">', f'<meta name="description" content="{escape(vve_description)}">'),
+    (r'<meta property="og:title" content="[^"]+">', f'<meta property="og:title" content="{escape(vve_title)}">'),
+    (r'<meta property="og:description" content="[^"]+">', f'<meta property="og:description" content="{escape(vve_description)}">'),
+    (r'<meta property="og:url" content="[^"]+">', f'<meta property="og:url" content="{vve_url}">'),
+    (r'<link rel="canonical" href="[^"]+">', f'<link rel="canonical" href="{vve_url}">'),
+):
+    shell, n = re.subn(pattern, lambda _: replacement, shell)
+    assert n == 1, pattern
+
+shell, n = re.subn(r'<script type="application/ld\+json" id="jm-breadcrumb-schema">.*?</script>', "", shell, count=1, flags=re.S)
+assert n == 1
+crumb = {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": origin + "/"},
+        {"@type": "ListItem", "position": 2, "name": vve_name, "item": vve_url},
+    ],
+}
+shell = shell.replace("</head>", positioning_schema(crumb, "jm-breadcrumb-schema") + "</head>", 1)
+vve_main = """<main id="main">
+<nav class="breadcrumbs" aria-label="Broodkruimelpad"><div class="container"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Voor VvE’s en beheerders</span></li></ol></div></nav>
+<section class="page-hero" aria-labelledby="jm-vve-title"><div class="container page-hero__grid">
+<div><p class="eyebrow">Dordrecht en de Drechtsteden</p><h1 id="jm-vve-title">Balkonrenovatie en betonherstel voor VvE’s</h1>
+<p class="lead">Moeten meerdere balkons aan één gevel worden aangepakt? JM Betonservice helpt VvE’s en beheerders om eerst onderscheid te maken tussen schade aan het beton, aansluitingen die aandacht nodig hebben en een afwerklaag die aan vervanging toe is.</p>
+<div class="btn-row"><a class="btn btn--primary" href="/contact/?dienst=balkoncoatings&amp;doelgroep=bedrijf">Bespreek het balkonwerk</a><a class="btn btn--secondary" href="#jm-vve-opname">Gebruik de opnamekaart</a></div>
+</div></div></section>
+<section class="section section--tight" aria-labelledby="jm-vve-keuze"><div class="container">
+<h2 id="jm-vve-keuze">Welk werk hoort bij de gezamenlijke aanvraag?</h2>
+<ul class="checklist">
+<li><strong>De looplaag is versleten.</strong> Maak foto’s van slijtage, plassen bij de afvoer en de aansluiting met de deur. Kijk welke voorbereiding nodig kan zijn vóór een <a href="/diensten/balkoncoatings/">nieuwe balkonafwerking</a>.</li>
+<li><strong>De balkonrand, trede of onderzijde is beschadigd.</strong> Zet schade aan het beton apart op de lijst; een nieuwe coating is geen vervanging voor <a href="/diensten/betonreparatie/">betonherstel</a>.</li>
+<li><strong>De oorzaak van lekkage is nog onbekend.</strong> Noteer waar en wanneer vocht zichtbaar wordt. Gebruik het <a href="/tips-advies/betonrot-herkennen/">advies over zichtbare betonschade</a> als hulp bij het beschrijven, niet als diagnose.</li>
+</ul>
+</div></section>
+<section class="section section--tight" aria-labelledby="jm-vve-opname"><div class="container">
+<h2 id="jm-vve-opname">Opnamekaart per balkon: neem dezelfde punten op</h2>
+<p>Gebruik één regel per balkon en herkenbare fotonummers, bijvoorbeeld B01-overzicht en B01-detail. Een ontbrekende foto is geen bewijs dat een deel in orde is. Deel geen namen of andere gegevens van bewoners in de eerste inventarisatie.</p>
+<ol class="checklist"><li>Bouwdeel, verdieping of volgnummer</li><li>Zichtbare plek: vloer, rand, onderzijde, afvoer of drempel</li><li>Overzichtsfoto en detailfoto, gemaakt vanaf een veilige plek</li><li>Bereikbaarheid en eventuele beperking voor bewoners</li><li>Is de plek eerder hersteld, en wat is nog onbekend?</li></ol>
+<p><a class="text-link" href="/voor-vve/opnamekaart.txt" download>Download de lege opnamekaart (tekstbestand)</a></p>
+</div></section>
+<section class="section section--tight" aria-labelledby="jm-vve-offerte"><div class="container">
+<h2 id="jm-vve-offerte">Zo zijn offertes voor de vergadering vergelijkbaar</h2>
+<p>Laat iedere offerte aangeven welke balkons en bouwdelen zijn opgenomen, welk herstel en welke afwerking daarin zitten en hoe extra schade wordt afgestemd nadat delen zijn geopend. Vraag apart wie de toegang en bewonersinformatie regelt, wanneer balkons niet gebruikt kunnen worden en wat er bij oplevering wordt vastgelegd.</p>
+<p>Bekijk onze werkfoto’s van een <a href="/projecten/#balkonvloer-met-hekwerk">balkonvloer langs het hekwerk</a> en een <a href="/projecten/#buitentrap-langs-bakstenen-muur">buitentrap langs een bakstenen muur</a>. Dit zijn voorbeelden van details, geen vermelding van VvE-opdrachten.</p>
+<div class="btn-row"><a class="btn btn--primary" href="/contact/?dienst=balkoncoatings&amp;doelgroep=bedrijf">Leg uw balkonvraag voor</a><a class="btn btn--secondary" href="/contact/?dienst=betonreparatie&amp;doelgroep=bedrijf">Bespreek betonschade</a></div>
+</div></section></main>"""
+shell, n = re.subn(r'<main id="main">.*?</main>', lambda _: vve_main, shell, count=1, flags=re.S)
+assert n == 1 and "/bedrijven/" not in shell.split("<main", 1)[1].split("</main>", 1)[0]
+vve_dir = root / "voor-vve"
+vve_dir.mkdir()
+(vve_dir / "index.html").write_text(shell, encoding="utf-8")
+(vve_dir / "opnamekaart.txt").write_text("""JM Betonservice | Opnamekaart voor balkons en betonwerk
+https://www.jmbetonservice.nl/voor-vve/
+
+Een lege kaart om te kopiëren per balkon of bouwdeel.
+Noteer geen namen van bewoners. Uw waarnemingen vervangen geen inspectie.
+
+Balkon of bouwdeel / verdieping:
+Zichtbare schade en plek (vloer / rand / onderzijde / afvoer / deur):
+Overzichtsfoto en detailfoto (van een veilige plek):
+Toegang en beperking voor bewoners:
+Eerder uitgevoerd werk, indien bekend:
+Nog onbekend / te beoordelen:
+
+Samen af te spreken:
+1. Welke balkons en onderdelen horen bij dezelfde aanvraag?
+2. Wat is herstel, wat is afwerking en hoe wordt meerwerk afgestemd?
+3. Wie regelt toegang, planning en informatie voor bewoners?
+4. Wat wordt bij oplevering vastgelegd?
+""", encoding="utf-8")
+# Four context links, not a duplicate sitewide menu item or a new city page per variation.
+home_html = home.read_text(encoding="utf-8")
+old_vve_card = '<a class="text-link" href="/diensten/balkoncoatings/">Bekijk balkonrenovatie →</a></article><article><small>03 / ZAKELIJK</small>'
+new_vve_card = '<a class="text-link" href="/voor-vve/">Plan balkon- en betonwerk als VvE →</a></article><article><small>03 / ZAKELIJK</small>'
+assert home_html.count(old_vve_card) == 1
+home.write_text(home_html.replace(old_vve_card, new_vve_card, 1), encoding="utf-8")
+vve_links = [
+    (business_page, 'id="jm-bedrijfsvloer-planning"', "Gaat het om balkons van een VvE? Bekijk de gezamenlijke aanpak."),
+    (root / "diensten/balkoncoatings/index.html", 'id="jm-balkon-vve-plan"', "Gebruik onze opnamekaart voor meerdere balkons"),
+    (repair, 'id="jm-betonschade-inspectie"', "Schade in een appartementencomplex? Bereid de aanvraag voor als VvE."),
+]
+for page_path, target, label in vve_links:
+    data = page_path.read_text(encoding="utf-8")
+    main_start = data.index('<main id="main">')
+    pos = data.find(target, main_start)
+    assert pos != -1, page_path
+    # In each case place the new link after the surrounding first explanatory paragraph.
+    end = data.find("</p>", pos)
+    assert end != -1 and end < data.index("</main>", main_start), page_path
+    end += len("</p>")
+    assert f'href="{vve_route}"' not in data, page_path
+    updated = data[:end] + f'<p><a class="text-link" href="{vve_route}">{label}</a></p>' + data[end:]
+    page_path.write_text(updated, encoding="utf-8")
+
+assert vve_url not in page_nodes and crawler.can_fetch("Googlebot", vve_url)
+page_node = ET.SubElement(sitemap.getroot(), f"{{{sitemap_ns}}}url")
+ET.SubElement(page_node, f"{{{sitemap_ns}}}loc").text = vve_url
+sitemap.write(sitemap_path, encoding="utf-8", xml_declaration=True)
+print("JM VvE route: one indexable page, downloadable inventory, four links and service-specific quote routes.")

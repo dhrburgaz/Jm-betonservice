@@ -213,3 +213,18 @@ for slug in services:
         photo, fragment = evidence[slug]
         assert f'data-photo="{photo}"' in hero and f'href="/projecten/#{fragment}"' in hero, slug
 print("Eight service graphs match what readers see; three hero captions link to the right real photo PASS.")
+
+vve_route = "/voor-vve/"
+vve = read(vve_route)
+assert origin + vve_route in urls
+assert 'id="jm-vve-opname"' in vve and 'id="jm-vve-offerte"' in vve
+for source in ("/", "/bedrijven/", "/diensten/balkoncoatings/", "/diensten/betonreparatie/"):
+    assert f'href="{vve_route}"' in read(source), source
+for href in ("/contact/?dienst=balkoncoatings&amp;doelgroep=bedrijf",
+             "/contact/?dienst=betonreparatie&amp;doelgroep=bedrijf",
+             "/projecten/#balkonvloer-met-hekwerk", "/projecten/#buitentrap-langs-bakstenen-muur"):
+    assert f'href="{href}"' in vve, href
+assert 'href="/voor-vve/opnamekaart.txt" download' in vve
+worksheet = (root / "voor-vve/opnamekaart.txt").read_text(encoding="utf-8")
+assert "Nog onbekend / te beoordelen:" in worksheet and "geen namen van bewoners" in worksheet
+print("VvE audience page, inventory download, evidence and quote routes PASS.")
