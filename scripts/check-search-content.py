@@ -107,3 +107,14 @@ before = advice.split('<h2>Wanneer dit relevant is</h2>', 1)[0].split('aria-labe
 for slug in ("gietvloeren", "epoxyvloeren", "vloercoatings"):
     assert f'href="/diensten/{slug}/"' in before, slug
 print("Homepage hero preload matches its responsive source; floor advice links three buyer paths PASS.")
+
+route = "/tips-advies/betonrot-herkennen/"
+advice = read(route)
+assert origin + route in urls
+assert 'id="jm-betonrot-veiligheid"' in advice and 'id="jm-betonschade-fotos"' in advice
+for target in ("/diensten/betonreparatie/", "/diensten/balkoncoatings/", "/contact/?dienst=betonreparatie"):
+    assert f'href="{target}"' in advice, target
+for source in ("/tips-advies/", "/tips-advies/balkonvloer-coaten/",
+               "/diensten/betonreparatie/", "/diensten/balkoncoatings/"):
+    assert f'href="{route}"' in read(source), source
+print("Concrete damage advice is canonical, linked and connected to the quote form PASS.")
