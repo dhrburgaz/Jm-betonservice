@@ -180,3 +180,69 @@ faq = (
 )
 assert source.count(faq_anchor) == 1
 repair.write_text(source.replace(faq_anchor, faq + faq_anchor, 1), encoding="utf-8")
+
+# Distinguish two buyer journeys on the existing local service URLs.
+def local_offer(path, service, heading, intro, items, faq_heading, faq_text):
+    file = root / path
+    html = file.read_text(encoding="utf-8")
+    start = html.index('aria-labelledby="price-title"')
+    stop = html.index('</section>', start)
+    old = html[start:stop]
+    offer, count = re.subn(
+        r'<h2 id="price-title">Wat bepaalt de prijs\?</h2><p>.*?</p>',
+        lambda _: f'<h2 id="price-title">{heading}</h2><p>{intro}</p>',
+        old, count=1, flags=re.S,
+    )
+    assert count == 1 and f'href="/contact/?dienst={service}"' in offer, path
+    offer, count = re.subn(
+        r'<ul class="checklist">.*?</ul>',
+        lambda _: '<ul class="checklist">' + ''.join(f'<li>{item}</li>' for item in items) + '</ul>',
+        offer, count=1, flags=re.S,
+    )
+    assert count == 1, path
+    html = html[:start] + offer + html[stop:]
+    anchor = '<div class="faq"><details>'
+    assert html.count(anchor) == 1, path
+    addition = f'<details><summary>{faq_heading}</summary><p class="faq__a">{faq_text}</p></details>'
+    file.write_text(html.replace(anchor, '<div class="faq">' + addition + '<details>', 1), encoding="utf-8")
+
+
+local_offer(
+    'diensten/balkoncoatings/index.html', 'balkoncoatings',
+    'Wat kost het renoveren van een betonnen balkon?',
+    'Bij een aanvraag in Dordrecht of de Drechtsteden maken de staat van het beton, de afwatering en de bereikbaarheid verschil. '
+    'Een nieuwe afwerking is een andere opdracht dan eerst beton herstellen en daarna coaten.',
+    (
+        'Stuur overzichtsfoto’s van het loopvlak, de randen en de afvoer als die veilig bereikbaar zijn.',
+        'Noteer het aantal balkons, de geschatte afmetingen, de verdieping en de toegang.',
+        'Meld scheuren, roestsporen of lekkage en geef aan of de aanvraag via een VvE loopt.',
+    ),
+    'Wat heeft een VvE nodig voor een aanvraag voor balkonherstel?',
+    'Geef aan of het om één balkon gaat of om meerdere balkons en wie het aanspreekpunt is. '
+    'Als losse delen kunnen vallen of de constructie beschadigd lijkt, houd afstand en meld het bij de beheerder. '
+    'Bekijk ook <a href="/diensten/betonreparatie/">betonreparatie bij beschadigde balkonranden</a>.',
+)
+
+local_offer(
+    'diensten/epoxyvloeren/index.html', 'epoxyvloeren&amp;doelgroep=bedrijf',
+    'Wat kost een epoxyvloer voor een garage of werkplaats?',
+    'Voor een offerte in Dordrecht of de Drechtsteden tellen niet alleen de vierkante meters, maar ook de staat van de ondervloer en het gebruik. '
+    'Stuur foto’s mee en geef aan wanneer de ruimte weer in gebruik moet zijn.',
+    (
+        'Afmetingen, bestaande vloer en eventuele oude coating, olieplekken of scheuren.',
+        'Dagelijkse belasting, bijvoorbeeld auto’s, gereedschap of rijdende karren.',
+        'Gewenste grip, reiniging en de tijd die de ruimte buiten gebruik kan blijven.',
+    ),
+    'Kan ik kiezen tussen een epoxyvloer en coaten van mijn bestaande betonvloer?',
+    'Dat hangt af van de staat van het beton, de benodigde voorbereiding en hoe zwaar de vloer wordt belast. '
+    'Bekijk <a href="/diensten/vloercoatings/">vloercoatings op een bestaande ondergrond</a> of beschrijf uw gebruik en planning voor advies.',
+)
+
+portfolio = root / 'projecten/index.html'
+html = portfolio.read_text(encoding="utf-8")
+anchor = 'href="/diensten/betonreparatie/">betonherstel en betonrot</a>.</p>'
+assert html.count(anchor) == 1
+html = html.replace(anchor, anchor + '<p>Een situatie zoals op de foto’s? Bekijk welke informatie helpt bij een offerte voor '
+    '<a href="/diensten/balkoncoatings/">balkonrenovatie</a> of een '
+    '<a href="/diensten/epoxyvloeren/">epoxyvloer voor een garage of werkplaats</a>.</p>', 1)
+portfolio.write_text(html, encoding="utf-8")

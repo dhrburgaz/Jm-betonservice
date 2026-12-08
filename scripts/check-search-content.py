@@ -56,3 +56,16 @@ assert "staat van de wapening" in price[1] and "gekozen vloersysteem" not in pri
 assert 'href="/contact/?dienst=betonreparatie"' in price[1]
 assert re.search(r'<details><summary>Betonrot aan een balkonrand:.*?href="/diensten/balkoncoatings/".*?</details>', repair, re.S)
 print("Local concrete-repair quote content PASS.")
+
+for route, service, heading, next_service in [
+    ('/diensten/balkoncoatings/', 'balkoncoatings', 'Wat kost het renoveren van een betonnen balkon?', 'betonreparatie'),
+    ('/diensten/epoxyvloeren/', 'epoxyvloeren&amp;doelgroep=bedrijf', 'Wat kost een epoxyvloer voor een garage of werkplaats?', 'vloercoatings'),
+]:
+    page = read(route)
+    block = re.search(r'<section[^>]*aria-labelledby="price-title"[^>]*>(.*?)</section>', page, re.S)
+    assert block and heading in block[1]
+    assert f'href="/contact/?dienst={service}"' in block[1]
+    faq = re.search(r'<section[^>]*aria-labelledby="faq-title"[^>]*>(.*?)</section>', page, re.S)
+    assert faq and f'href="/diensten/{next_service}/"' in faq[1]
+    assert f'href="{route}"' in read('/projecten/')
+print("Local balcony and epoxy offer paths PASS.")
