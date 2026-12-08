@@ -99,6 +99,12 @@ jobs:
       - name: Controleer routes op het eigen domein
         run: python3 scripts/smoke-preview.py _site /
 
+      - name: Controleer zoekinhoud en volledige woon- en zakelijke routes
+        run: |
+          python3 scripts/check-seo.py _site
+          python3 scripts/check-search-content.py _site
+          python3 scripts/check-release-positioning.py _site
+
       - name: Publiceer gecontroleerde bestanden naar gh-pages
         run: |
           printf '%s\n' www.jmbetonservice.nl > _site/CNAME
@@ -121,3 +127,7 @@ jobs:
             git commit -m "Publish tested JM website"
           fi
           git push origin HEAD:gh-pages
+
+      - name: Nacontrole van de gepubliceerde site
+        timeout-minutes: 7
+        run: python3 scripts/check-release-positioning.py _site --live

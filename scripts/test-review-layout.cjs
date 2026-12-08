@@ -229,5 +229,35 @@ const { chromium } = require("playwright");
       await page.close();
     }
 
+    const archive = [
+      ["buitentrap-langs-bakstenen-muur", "F34"],
+      ["balkonvloer-met-hekwerk", "F02"],
+      ["grijze-bedrijfsvloer", "F13"],
+    ];
+    for (const width of [320, 390, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.route("**/*", route => new URL(route.request().url()).origin === origin
+        ? route.continue()
+        : route.abort());
+      await page.goto(origin + "/projecten/");
+      const navigation = page.getByRole("navigation", { name: "Kies een werkfoto" });
+      assert.equal(await navigation.getByRole("link").count(), archive.length);
+      for (const [fragment, photo] of archive) {
+        await navigation.locator('a[href="#' + fragment + '"]').click();
+        await page.waitForURL(origin + "/projecten/#" + fragment);
+        const card = page.locator("article#" + fragment);
+        const zoom = card.getByRole("link", { name: /Open de grotere foto/ });
+        const href = await zoom.getAttribute("href");
+        assert(href.startsWith("/_astro/" + photo + "."));
+        const image = await page.request.get(origin + href);
+        assert.equal(image.status(), 200);
+        assert.equal((await image.body()).subarray(0, 3).toString("hex"), "ffd8ff");
+        assert(await zoom.isVisible());
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      }
+      console.log(width, "Three original archive photos and navigation OK");
+      await page.close();
+    }
+
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });

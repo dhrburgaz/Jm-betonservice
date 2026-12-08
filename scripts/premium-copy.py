@@ -855,3 +855,58 @@ for name, (href, label, lead) in handoffs.items():
             f'<p>{lead} <a href="{href}">{label}</a>.</p></div></section>')
     path.write_text(html.replace("</main>", band + "</main>", 1), encoding="utf-8")
 print("JM search intent: seven distinct snippets, a service chooser and three advice-to-cost paths.")
+
+# Put the authentic visual examples within reach without inventing case history.
+portfolio_markup = portfolio.read_text(encoding="utf-8")
+work_grid = '<div class="jm-work-grid">'
+assert portfolio_markup.count(work_grid) == 1
+archive_nav = """<nav aria-label="Kies een werkfoto">
+<p>Direct naar:</p><ul class="checklist">
+<li><a href="#buitentrap-langs-bakstenen-muur">Buitentrap en betonnen trederanden</a></li>
+<li><a href="#balkonvloer-met-hekwerk">Balkonvloer langs het hekwerk</a></li>
+<li><a href="#grijze-bedrijfsvloer">Vloer in een bedrijfsruimte</a></li>
+</ul></nav>"""
+portfolio_markup = portfolio_markup.replace(work_grid, archive_nav + work_grid, 1)
+archive_photos = (
+    ("buitentrap-langs-bakstenen-muur", "F34", "de buitentrap"),
+    ("balkonvloer-met-hekwerk", "F02", "de balkonvloer"),
+    ("grijze-bedrijfsvloer", "F13", "de bedrijfsvloer"),
+)
+for fragment, photo, label in archive_photos:
+    card = re.compile(rf'(<article\b[^>]*\bid="{fragment}"[^>]*>)(.*?)(</article>)', re.S)
+    matches = list(card.finditer(portfolio_markup))
+    assert len(matches) == 1 and f'data-photo="{photo}"' in matches[0][2], fragment
+    image = re.search(r'<img\b[^>]*\bsrc="([^"]+)"', matches[0][2])[1]
+    assert re.fullmatch(rf"/_astro/{photo}\.[A-Za-z0-9_-]+\.jpe?g", image)
+    zoom = f'<p><a class="text-link" href="{image}">Open de grotere foto van {label}</a></p>'
+    assert matches[0][2].endswith("</div>"), fragment
+    portfolio_markup, n = card.subn(lambda m: m[1] + m[2][:-6] + zoom + "</div>" + m[3], portfolio_markup)
+    assert n == 1
+portfolio.write_text(portfolio_markup, encoding="utf-8")
+
+# A reader and a crawler can follow the same connection from archival/guide content
+# to the service referenced in the visible links. No invented authors or dates.
+info_pages = {
+    "/tips-advies/betonrot-herkennen/": ("betonreparatie", "balkoncoatings"),
+    "/tips-advies/balkonvloer-coaten/": ("balkoncoatings",),
+    "/tips-advies/gietvloer-of-epoxyvloer/": ("gietvloeren", "epoxyvloeren", "vloercoatings"),
+    "/voor-vve/": ("balkoncoatings", "betonreparatie"),
+    "/projecten/": ("betonreparatie", "balkoncoatings", "epoxyvloeren"),
+}
+for route, subjects in info_pages.items():
+    page_path = root / route.strip("/") / "index.html"
+    markup = page_path.read_text(encoding="utf-8")
+    page_url = origin + route
+    refs = []
+    for slug in subjects:
+        target = f"/diensten/{slug}/"
+        assert f'href="{target}"' in markup.split("<main",1)[1].split("</main>",1)[0], (route, slug)
+        refs.append({"@id": origin + target + "#service"})
+    node = {"@context": "https://schema.org", "@type": "WebPage",
+            "@id": page_url + "#webpage", "url": page_url,
+            "name": unescape(re.search(r'<title>([^<]+)</title>', markup)[1]),
+            "isPartOf": {"@id": website_id}, "publisher": {"@id": organization_id},
+            "inLanguage": "nl-NL", "about": refs}
+    assert 'id="jm-editorial-schema"' not in markup
+    page_path.write_text(markup.replace("</head>", positioning_schema(node, "jm-editorial-schema") + "</head>", 1), encoding="utf-8")
+print("JM archive navigation and enlarged work photos, plus five evidence-to-service schema connections.")

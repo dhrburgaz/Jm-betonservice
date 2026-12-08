@@ -246,3 +246,24 @@ for article, service, term in (
     assert f"<title>{term} | JM Betonservice</title>" in offer
     assert term not in re.search(r"<title>(.*?)</title>", advisory)[1]
 print("Search framing PASS: unique intent titles, problem chooser, and three valid advice-to-price anchors.")
+
+for route in ("/tips-advies/betonrot-herkennen/", "/tips-advies/balkonvloer-coaten/",
+              "/tips-advies/gietvloer-of-epoxyvloer/", "/projecten/", "/voor-vve/"):
+    markup = read(route)
+    context = json_ld(markup, "jm-editorial-schema")
+    assert context["url"] == origin + route
+    assert context["isPartOf"] == {"@id": website["@id"]}
+    assert context["publisher"] == {"@id": business["@id"]}
+    assert context["about"]
+    for service in context["about"]:
+        service_url = service["@id"].removesuffix("#service")
+        assert service_url in urls and f'href="{urlsplit(service_url).path}"' in markup, route
+portfolio = read("/projecten/")
+for fragment, image in (("buitentrap-langs-bakstenen-muur", "F34"),
+                        ("balkonvloer-met-hekwerk", "F02"),
+                        ("grijze-bedrijfsvloer", "F13")):
+    assert f'href="#{fragment}"' in portfolio
+    card = re.search(fr'<article\b[^>]*id="{fragment}"[^>]*>(.*?)</article>', portfolio, re.S)[1]
+    enlargement = re.search(r'<a class="text-link" href="(/_astro/[^"]+)">Open de grotere foto', card)[1]
+    assert enlargement.startswith(f"/_astro/{image}.") and (root / enlargement.lstrip("/")).is_file()
+print("Five linked knowledge pages and three factual portfolio navigation/enlargement routes PASS.")
