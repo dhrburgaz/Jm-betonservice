@@ -298,3 +298,51 @@ for slug, (block, heading, body) in guides.items():
     guide = (f'<section class="section section--tight" aria-labelledby="{block}"><div class="container">'
              f'<h2 id="{block}">{heading}</h2>{body}</div></section>')
     page.write_text(html.replace(anchor, guide + anchor, 1), encoding="utf-8")
+
+# Show what the archive supports without inventing a job address, material, or repair method.
+work_examples = (
+    ('balkoncoatings', 'balkonvloer-met-hekwerk', 'F02', 'Balkonvloer langs het hekwerk',
+     'Op deze foto loopt de grijze balkonvloer tot langs het metalen hekwerk. Stuur bij uw eigen aanvraag ook een foto van de deurdrempel en afvoer. Zo kunnen we bespreken of alleen de afwerking aan de beurt is of ook de aansluitingen aandacht vragen.',
+     'Bekijk balkonrenovatie', 'Bespreek uw balkon'),
+    ('betonreparatie', 'buitentrap-langs-bakstenen-muur', 'F34', 'Buitentrap langs een bakstenen muur',
+     'Op deze foto zijn de treden en hun voorranden goed zichtbaar. Brokkelt uw buitentrap af? Stuur een overzicht van de hele trap en een close-up van de beschadigde trederand. Vermeld ook of dit de enige toegang tot het pand is.',
+     'Bekijk betonreparatie', 'Leg uw betonschade voor'),
+    ('epoxyvloeren', 'grijze-bedrijfsvloer', 'F13', 'Grijze vloer in een bedrijfsruimte',
+     'Op deze foto ziet u een groot doorlopend grijs vloeroppervlak. Voor advies over uw eigen bedrijfsvloer helpt een overzicht van de hele ruimte, plus foto’s van slijtage bij de ingang en op rijroutes. Vertel ook wanneer de vloer weer belast moet kunnen worden.',
+     'Bekijk epoxyvloeren', 'Bespreek uw bedrijfsvloer'),
+)
+source = portfolio.read_text(encoding="utf-8")
+cards = []
+for service, fragment, photo, title, caption, service_cta, quote_cta in work_examples:
+    figures = re.findall(rf'<figure\b[^>]*\bdata-photo="{photo}"[^>]*>.*?</figure>', source, re.S)
+    assert len(figures) == 1, photo
+    figure = figures[0].replace('sizes="(min-width: 62em) 400px, 50vw"',
+                                'sizes="(min-width: 820px) 360px, 92vw"')
+    cards.append(
+        f'<article class="jm-work-card" id="{fragment}" aria-labelledby="{fragment}-titel">{figure}'
+        f'<div><h3 id="{fragment}-titel">{title}</h3><p>{caption}</p>'
+        f'<a class="text-link" href="/diensten/{service}/">{service_cta} →</a>'
+        f'<a class="text-link" href="/contact/?dienst={service}">{quote_cta} →</a></div></article>'
+    )
+    path = root / 'diensten' / service / 'index.html'
+    service_html = path.read_text(encoding="utf-8")
+    heading = '<h2 id="gal-title">Uit ons werkarchief</h2>'
+    assert service_html.count(heading) == 1, service
+    path.write_text(service_html.replace(
+        heading, heading + f'<p><a class="text-link" href="/projecten/#{fragment}">'
+        f'Bekijk het werkvoorbeeld: {title.lower()} →</a></p>', 1), encoding="utf-8")
+
+gallery_start = '<section class="section"><div class="container"><div class="gallery" data-gallery>'
+assert source.count(gallery_start) == 1
+example_section = (
+    '<section class="section section--tight jm-work" aria-labelledby="jm-werkvoorbeelden"><div class="container">'
+    '<p class="eyebrow">Uit ons werkarchief</p><h2 id="jm-werkvoorbeelden">Werkvoorbeelden</h2>'
+    '<p class="lead">Bekijk drie werkfoto’s en lees welke beelden ons helpen om uw eigen aanvraag te beoordelen.</p>'
+    f'<div class="jm-work-grid">{"".join(cards)}</div></div></section>'
+    '<style>.jm-work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}'
+    '.jm-work-card{min-width:0;border:1px solid #d5d3d0;border-radius:12px;overflow:hidden;scroll-margin-top:115px}'
+    '.jm-work-card .photo{margin:0}.jm-work-card>div{padding:18px}.jm-work-card h3{margin-top:0}'
+    '.jm-work-card .text-link{display:block;width:fit-content;padding:6px 0}'
+    '@media(max-width:819px){.jm-work-grid{grid-template-columns:minmax(0,1fr)}}</style>'
+)
+portfolio.write_text(source.replace(gallery_start, example_section + gallery_start, 1), encoding="utf-8")
