@@ -142,3 +142,14 @@ renew = re.search(r'<section[^>]*aria-labelledby="jm-garagevloer-opnieuw"[^>]*>(
 assert renew and all(f'href="{path}"' in renew[1] for path in
                      ("/diensten/egaliseren/", "/diensten/epoxyvloeren/", "/contact/?dienst=vloercoatings"))
 print("Eight service intent links and a distinct garage coating quote path PASS.")
+
+# The location claim applies to the photo collection, never to individual examples.
+portfolio = read("/projecten/")
+portfolio_intro = "Een groot deel van de foto’s op deze pagina is gemaakt tijdens ons werk in Dordrecht."
+section = re.search(r'<section[^>]*aria-labelledby="jm-werkvoorbeelden"[^>]*>(.*?)</section>', portfolio, re.S)
+assert section and portfolio.count(portfolio_intro) == 1
+assert portfolio_intro in section[1] and portfolio_intro not in section[1].split("<article", 1)[1]
+for slug in ("betonreparatie", "balkoncoatings", "epoxyvloeren"):
+    path = f"/diensten/{slug}/"
+    assert '<a class="text-link" href="/projecten/#jm-werkvoorbeelden">Bekijk meer werkfoto’s, veelal uit Dordrecht' in read(path), path
+print("Collection-level Dordrecht context and three portfolio links PASS.")
