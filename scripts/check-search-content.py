@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 
 root = Path(sys.argv[1])
 origin = "https://www.jmbetonservice.nl"
-urls = {n.text for n in ET.parse(root / "sitemap.xml").findall(".//{*}loc")}
+urls = {n.text for n in ET.parse(root / "sitemap.xml").findall("{*}url/{*}loc")}
 checked = 0
 
 def read(path):
