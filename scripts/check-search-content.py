@@ -153,3 +153,27 @@ for slug in ("betonreparatie", "balkoncoatings", "epoxyvloeren"):
     path = f"/diensten/{slug}/"
     assert '<a class="text-link" href="/projecten/#jm-werkvoorbeelden">Bekijk meer werkfoto’s, veelal uit Dordrecht' in read(path), path
 print("Collection-level Dordrecht context and three portfolio links PASS.")
+
+# Check the finished image sitemap extension independently from its generator.
+image_ns = "http://www.google.com/schemas/sitemap-image/1.1"
+listed = {}
+for entry in ET.parse(root / "sitemap.xml").getroot():
+    route = urlsplit(entry.findtext("{*}loc")).path
+    images = entry.findall(f"{{{image_ns}}}image")
+    if images:
+        assert all([child.tag for child in image] == [f"{{{image_ns}}}loc"] for image in images)
+        listed[route] = [image[0].text for image in images]
+
+assert {route: len(images) for route, images in listed.items()} == {
+    "/": 1, "/projecten/": 4, "/diensten/balkoncoatings/": 1,
+    "/diensten/betonreparatie/": 1, "/diensten/epoxyvloeren/": 1,
+}
+assert set(listed["/projecten/"]) == {images[0] for route, images in listed.items() if route != "/projecten/"}
+assert len(set(listed["/projecten/"])) == 4
+for route, images in listed.items():
+    img_sources = set(re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', read(route)))
+    for image in images:
+        parsed = urlsplit(image)
+        assert image == origin + parsed.path and parsed.path.endswith(".jpeg"), image
+        assert parsed.path in img_sources and (root / parsed.path.lstrip("/")).is_file(), (route, image)
+print("Image sitemap PASS: 4 real JPEGs, 8 associations across 5 indexable pages.")
