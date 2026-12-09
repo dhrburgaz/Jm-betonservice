@@ -80,10 +80,10 @@ assert preload and "F22." in preload[0] and avif, "Expected homepage preload/sou
 once(preload[0], f'<link rel="preload" as="image" type="image/avif" '
      f'imagesrcset="{avif[1]}" imagesizes="{avif[2]}" fetchpriority="high">')
 once(hero.group(), '<figure class="photo photo--fill hero__bg" style="--pos:50% 50%;--pos-m:65% 45%" data-photo="F44"><div class="photo__frame">'+picture+'</div></figure>')
-s,n = re.subn(r'<h1 id="hero-title">.*?</h1>', '<h1 id="hero-title"><span>Vakmanschap.</span><span>Tot in de afwerking.</span></h1>',s,count=1,flags=re.S)
+s,n = re.subn(r'<h1 id="hero-title">.*?</h1>', '<h1 id="hero-title"><span>Betontechniek.</span><span>Vakmanschap.</span></h1>',s,count=1,flags=re.S)
 assert n == 1
 once('<p class="eyebrow eyebrow--light">JM Betonservice · Dordrecht</p>', '<p class="eyebrow eyebrow--light">Beton- en vloerspecialist · Dordrecht</p>')
-s,n = re.subn(r'(<div class="hero__copy">.*?<p class="lead">).*?(</p>)',r'\g<1>Van strakke gietvloeren tot balkonafwerking en betonherstel. Een ervaren vakman voor uw woning, bedrijf of vastgoed.\g<2>',s,count=1,flags=re.S)
+s,n = re.subn(r'(<div class="hero__copy">.*?<p class="lead">).*?(</p>)',r'\g<1>Van betonreparatie en balkonherstel tot gietvloeren: gericht herstel en afwerking voor uw woning, bedrijf of vastgoed.\g<2>',s,count=1,flags=re.S)
 assert n == 1
 s,n = re.subn(r'(<div class="hero__copy">.*?<div class="btn-row">).*?(</div></div></div></section>)',r'\g<1><a class="btn btn--primary" href="/contact/">Bespreek uw project <span aria-hidden="true">↗</span></a><a class="btn btn--outline-light" href="/projecten/">Bekijk ons werk <span aria-hidden="true">↗</span></a><a class="jm-hero-phone" href="tel:+31648381164">Bel 06 48 38 11 64</a>\g<2>',s,count=1,flags=re.S)
 assert n == 1
