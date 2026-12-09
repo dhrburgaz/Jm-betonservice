@@ -205,7 +205,19 @@ followup, n = re.subn(
     source, count=1,
 )
 assert n == 1, "Concrete repair assessment copy anchor changed"
-repair.write_text(followup.replace(faq_anchor, faq + faq_anchor, 1), encoding="utf-8")
+# Answer the repair decision for individual owners, without DIY structural advice.
+owner_faq = (
+    '<details><summary>Wanneer moet ik beton laten repareren door een specialist?</summary>'
+    '<p class="faq__a">Ook bij een eigen woning kunnen scheuren, roeststrepen of afbrokkelende stukken wijzen op schade die verder gaat dan de afwerklaag. '
+    'Laat een balkonrand, trap of ander dragend onderdeel met zulke signalen deskundig beoordelen. '
+    'Houd afstand bij losse of vallende delen; ga niet zelf hakken of schuren om de diepte te controleren. '
+    'Maak alleen vanaf een veilige plek een overzichtsfoto en een detailfoto. '
+    'Bekijk <a href="/tips-advies/betonrot-herkennen/">de herkenningspunten van betonrot</a> of '
+    '<a href="/contact/?dienst=betonreparatie">leg uw reparatievraag voor</a>. '
+    'Bij gemeenschappelijke bouwdelen stemt u dit af met de VvE of beheerder.</p></details>'
+)
+assert followup.count(faq_anchor) == 1
+repair.write_text(followup.replace(faq_anchor, faq + owner_faq + faq_anchor, 1), encoding="utf-8")
 
 # Distinguish two buyer journeys on the existing local service URLs.
 def local_offer(path, service, heading, intro, items, faq_heading, faq_text):
