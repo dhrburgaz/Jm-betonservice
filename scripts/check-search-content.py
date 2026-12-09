@@ -56,6 +56,16 @@ assert "staat van de wapening" in price[1] and "gekozen vloersysteem" not in pri
 assert 'href="/contact/?dienst=betonreparatie"' in price[1]
 assert re.search(r'<details><summary>Betonrot aan een balkonrand:.*?href="/diensten/balkoncoatings/".*?</details>', repair, re.S)
 print("Local concrete-repair quote content PASS.")
+owner_question = "Wanneer moet ik beton laten repareren door een specialist?"
+owner_answer = re.findall(r'<details><summary>' + re.escape(owner_question) + r'</summary>(.*?)</details>', repair, re.S)
+assert len(owner_answer) == 1
+assert "eigen woning" in owner_answer[0] and "Houd afstand" in owner_answer[0]
+assert 'href="/tips-advies/betonrot-herkennen/"' in owner_answer[0]
+assert 'href="/contact/?dienst=betonreparatie"' in owner_answer[0]
+assert repair.count('<link rel="canonical" href="' + origin + '/diensten/betonreparatie/">') == 1
+assert origin + "/diensten/betonreparatie/" in urls
+print("Homeowner repair decision, safe assessment and canonical PASS.")
+
 
 for route, service, heading, next_service in [
     ('/diensten/balkoncoatings/', 'balkoncoatings', 'Wat kost het renoveren van een betonnen balkon?', 'betonreparatie'),
