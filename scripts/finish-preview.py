@@ -15,6 +15,10 @@ from urllib.parse import urlparse
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 base = "/Jm-betonservice/"
 endpoint = os.environ.get("JM_FORM_ENDPOINT", "").strip()
+turnstile_key = os.environ.get("JM_TURNSTILE_SITE_KEY", "").strip()
+mail_mode = bool(turnstile_key)
+if mail_mode and (not endpoint or urlparse(endpoint).path != "/offerte" or not re.fullmatch(r"[A-Za-z0-9_-]{10,100}", turnstile_key)):
+    raise ValueError("JM mail mode requires the public /offerte HTTPS endpoint and Turnstile site key.")
 if endpoint:
     u = urlparse(endpoint)
     if u.scheme != "https" or not u.netloc or u.username or u.password:
@@ -140,6 +144,7 @@ controller = r'''<script id="jm-final-contact-script">
   // Custom validation must run even when fields have native required/type rules.
   form.noValidate=true;
   var endpoint=__JM_FORM_ENDPOINT__;
+  var mailMode=!!endpoint && __JM_MAIL_MODE__;
   var waNumber="31648381164";
   var mainFields=form.querySelector("fieldset");
   function enable(){ if(mainFields) mainFields.disabled=false; }
@@ -165,9 +170,10 @@ controller = r'''<script id="jm-final-contact-script">
   var photoShareButton=document.getElementById("jm-share-photos");
   var photoUrls=[];
   var photoValid=true;
-  var MAX_FILES=5,MAX_TOTAL=10*1024*1024,MAX_ONE=8*1024*1024;
+  var MAX_FILES=5,MAX_TOTAL=(mailMode?4:10)*1024*1024,MAX_ONE=(mailMode?4:8)*1024*1024;
   var allowedExt=/\.(jpe?g|png|webp|heic|heif)$/i;
   var allowedTypes={"image/jpeg":true,"image/png":true,"image/webp":true,"image/heic":true,"image/heif":true};
+  if(mailMode){allowedExt=/\.(jpe?g|png|webp)$/i;delete allowedTypes["image/heic"];delete allowedTypes["image/heif"];}
   function canShareFiles(files){
     if(typeof navigator.share!=="function" || typeof navigator.canShare!=="function")return false;
     try{return !!navigator.canShare({files:files});}catch(e){return false;}
@@ -187,13 +193,13 @@ controller = r'''<script id="jm-final-contact-script">
     var issue="";
     if(photos.length>MAX_FILES)issue="Selecteer maximaal 5 foto's.";
     else if(photos.some(function(f){return f.size===0;}))issue="Een geselecteerd bestand is leeg. Kies een andere foto.";
-    else if(photos.some(function(f){return f.size>MAX_ONE;}))issue="Een foto is groter dan 8 MB.";
-    else if(size>MAX_TOTAL)issue="De geselecteerde foto's zijn samen groter dan 10 MB.";
+    else if(photos.some(function(f){return f.size>MAX_ONE;}))issue="Een foto is groter dan "+(mailMode?4:8)+" MB.";
+    else if(size>MAX_TOTAL)issue="De geselecteerde foto's zijn samen groter dan "+(mailMode?4:10)+" MB.";
     else if(photos.some(function(f){return !(allowedExt.test(f.name) && (!f.type || allowedTypes[String(f.type).toLowerCase()]));}))
-      issue="Selecteer uitsluitend afbeeldingen (JPG, PNG, WebP of HEIC).";
+      issue=mailMode?"Selecteer uitsluitend afbeeldingen (JPG, PNG of WebP).":"Selecteer uitsluitend afbeeldingen (JPG, PNG, WebP of HEIC).";
     photoValid=!issue;
     if(photoShareButton){
-      var shareable=!!(photoValid && photos.length && canShareFiles(photos));
+      var shareable=!!(!mailMode && photoValid && photos.length && canShareFiles(photos));
       photoShareButton.hidden=!shareable;
     }
     if(photoFeedback){
@@ -274,6 +280,7 @@ controller = r'''<script id="jm-final-contact-script">
     if(!val("omschrijving")) faults.push(["omschrijving","Beschrijf uw klus."]);
     if(!val("telefoon")&&!val("email")) faults.push(["telefoon","Vul een telefoonnummer of e-mailadres in."]);
     var email=val("email");
+    if(mailMode&&!email)faults.push(["email","Vul uw e-mailadres in voor de ontvangstbevestiging."]);
     if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) faults.push(["email","Controleer uw e-mailadres."]);
     var tel=val("telefoon");
     if(tel && !/^[+0-9\s().-]{6,30}$/.test(tel)) faults.push(["telefoon","Controleer het telefoonnummer."]);
@@ -306,6 +313,7 @@ controller = r'''<script id="jm-final-contact-script">
     var bot=String(data.get("bot-field")||"").trim();
     if(bot){feedback("Controleer uw gegevens en probeer het opnieuw.",true);return;}
     if(endpoint){
+      if(mailMode&&!data.get("cf-turnstile-response")){feedback("Voltooi eerst de beveiligingscontrole.",true);return;}
       // FormSubmit attachments require a native multipart POST, not the AJAX route.
       if(/^https:\/\/formsubmit\.co\//i.test(endpoint)){
         var nativeEndpoint=endpoint.replace("formsubmit.co/ajax/","formsubmit.co/");
@@ -325,12 +333,15 @@ controller = r'''<script id="jm-final-contact-script">
         var result=await response.json().catch(function(){return null;});
         if(!result || !(result.success===true||result.success==="true"||result.accepted===true||result.ref))
           throw new Error("Ontvanger heeft de aanvraag niet bevestigd.");
-        feedback("Uw aanvraag is door de formulierdienst geaccepteerd. Wij nemen contact met u op.",false);
+        if(mailMode){
+          if(result.accepted!==true||!result.ref)throw new Error("Geen referentie ontvangen.");
+          feedback("Uw aanvraag is geaccepteerd. Referentie: "+result.ref+(result.confirmationAccepted?" Een ontvangstbevestiging is verzonden naar de maildienst.":" De ontvangstbevestiging kon niet worden verzonden. Bewaar uw referentie."),false);
+        }else feedback("Uw aanvraag is door de formulierdienst geaccepteerd. Wij nemen contact met u op.",false);
         form.reset();
         refreshPhotos();
       }catch(err){
         feedback("Verzenden is niet gelukt. Uw gegevens staan nog in het formulier. Probeer opnieuw of bel ons.",true);
-      }finally{if(button)button.disabled=false;}
+      }finally{if(button)button.disabled=false;if(mailMode&&window.turnstile)window.turnstile.reset();}
       return;
     }
     var lines=["Offerteaanvraag via website JM Betonservice",""];
@@ -392,6 +403,8 @@ for title,body in privacy_sections.items():
     source,count=re.subn(pattern,lambda m:m.group(1)+'<div class="doc-text">'+body+'</div>'+m.group(2),source,count=1,flags=re.S)
     if count!=1:raise RuntimeError("Privacy section missing: "+title)
 if "Nog in te vullen" in source:raise RuntimeError("Privacy still contains todo.")
+if mail_mode:
+    source=source.replace("Zodra een aparte formulier- en e-maildienst wordt aangesloten, passen wij deze verklaring aan op die daadwerkelijk gebruikte dienst.","Voor online offerteaanvragen gebruiken wij Cloudflare Workers en Turnstile voor veilige formulierverwerking en spamcontrole, Brevo voor verzendverwerking en STRATO voor onze zakelijke mailbox. Uw gegevens en projectfoto’s worden uitsluitend gebruikt om uw aanvraag te behandelen en een ontvangstbevestiging te verzenden.")
 privacy_file.write_text(source,encoding="utf-8")
 
 contact_file=root/"contact/index.html"
@@ -427,7 +440,16 @@ source=source.replace('<button class="btn btn--primary" type="submit" data-submi
 if 'data-submit>Ga verder via WhatsApp' not in source:
     raise RuntimeError("Submit button not found")
 source=source.replace('</form>','<p class="jm-contact-status" id="jm-contact-handoff-status" role="status" aria-live="polite" tabindex="-1" hidden></p></form>',1)
-source=source.replace('</body>',controller.replace('__JM_FORM_ENDPOINT__',json.dumps(endpoint,ensure_ascii=False))+'</body>',1)
+if mail_mode:
+    source=source.replace('Ga verder via WhatsApp</button>','Verstuur mijn aanvraag</button>',1)
+    source=source.replace('Aanvragen verlopen momenteel via WhatsApp','Online offerteaanvragen zijn beschikbaar')
+    source=source.replace('Zonder ingeschakelde formulierontvanger opent de aanvraag in WhatsApp. Geselecteerde foto’s worden daarbij niet automatisch meegestuurd; u voegt deze zelf toe.','Uw aanvraag en geselecteerde foto’s worden verwerkt om uw offerte te behandelen.')
+    source=re.sub(r'(<p class="hint" id="jm-upload-hint">).*?</p>',r"\1Kies maximaal 5 foto's (JPG, PNG of WebP), samen maximaal 4 MB. Uw foto's worden met uw aanvraag meegestuurd.</p>",source,count=1)
+    source=source.replace('accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"','accept="image/jpeg,image/png,image/webp"')
+    widget='<div class="cf-turnstile" data-sitekey="'+html.escape(turnstile_key,quote=True)+'" data-action="jm-offerte"></div>'
+    source=source.replace('<p class="jm-contact-status"',widget+'<p class="jm-contact-status"',1)
+    source=source.replace('</body>','<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script></body>',1)
+source=source.replace('</body>',controller.replace('__JM_FORM_ENDPOINT__',json.dumps(endpoint,ensure_ascii=False)).replace('__JM_MAIL_MODE__',json.dumps(mail_mode))+'</body>',1)
 contact_file.write_text(source,encoding="utf-8")
 
 print(f"JM finalization: {footer_count} footers, 11 privacy sections, 1 functional contact form.")
