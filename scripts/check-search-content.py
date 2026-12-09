@@ -56,6 +56,16 @@ assert "staat van de wapening" in price[1] and "gekozen vloersysteem" not in pri
 assert 'href="/contact/?dienst=betonreparatie"' in price[1]
 assert re.search(r'<details><summary>Betonrot aan een balkonrand:.*?href="/diensten/balkoncoatings/".*?</details>', repair, re.S)
 print("Local concrete-repair quote content PASS.")
+owner_question = "Wanneer moet ik beton laten repareren door een specialist?"
+owner_answer = re.findall(r'<details><summary>' + re.escape(owner_question) + r'</summary>(.*?)</details>', repair, re.S)
+assert len(owner_answer) == 1
+assert "eigen woning" in owner_answer[0] and "Houd afstand" in owner_answer[0]
+assert 'href="/tips-advies/betonrot-herkennen/"' in owner_answer[0]
+assert 'href="/contact/?dienst=betonreparatie"' in owner_answer[0]
+assert repair.count('<link rel="canonical" href="' + origin + '/diensten/betonreparatie/">') == 1
+assert origin + "/diensten/betonreparatie/" in urls
+print("Homeowner repair decision, safe assessment and canonical PASS.")
+
 
 for route, service, heading, next_service in [
     ('/diensten/balkoncoatings/', 'balkoncoatings', 'Wat kost het renoveren van een betonnen balkon?', 'betonreparatie'),
@@ -235,7 +245,7 @@ for path in ("/diensten/betonreparatie/", "/tips-advies/betonrot-herkennen/", "/
     assert f'href="{path}"' in chooser and origin + path in urls, path
 for article, service, term in (
     ("betonrot-herkennen", "betonreparatie", "Betonrot en betonreparatie in Dordrecht"),
-    ("balkonvloer-coaten", "balkoncoatings", "Balkonvloer renoveren in Dordrecht"),
+    ("balkonvloer-coaten", "balkoncoatings", "Balkonreparatie en balkonrenovatie in Dordrecht"),
     ("gietvloer-of-epoxyvloer", "epoxyvloeren", "Epoxyvloer laten leggen in Dordrecht"),
 ):
     advisory = read(f"/tips-advies/{article}/")
@@ -267,3 +277,14 @@ for fragment, image in (("buitentrap-langs-bakstenen-muur", "F34"),
     enlargement = re.search(r'<a class="text-link" href="(/_astro/[^"]+)">Open de grotere foto', card)[1]
     assert enlargement.startswith(f"/_astro/{image}.") and (root / enlargement.lstrip("/")).is_file()
 print("Five linked knowledge pages and three factual portfolio navigation/enlargement routes PASS.")
+
+balcony = read("/diensten/balkoncoatings/")
+triage = balcony.split('aria-labelledby="jm-balkonreparatie"', 1)[1].split("</section>", 1)[0]
+assert '<h1 id="page-title">Balkonreparatie en balkonrenovatie in Dordrecht</h1>' in balcony
+assert balcony.count('id="jm-balkonreparatie"') == 1
+assert '<link rel="canonical" href="' + origin + '/diensten/balkoncoatings/">' in balcony
+assert 'href="/diensten/balkoncoatings/#jm-balkonreparatie"' in chooser
+for href in ("/diensten/betonreparatie/", "/tips-advies/betonrot-herkennen/",
+             "/contact/?dienst=betonreparatie", "/contact/?dienst=balkoncoatings"):
+    assert f'href="{href}"' in triage, href
+print("Balcony repair triage, distinct contact routes and unchanged canonical PASS.")
