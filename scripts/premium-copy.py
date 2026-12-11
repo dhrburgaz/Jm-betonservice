@@ -795,8 +795,8 @@ search_framing = {
         "Loslatende coating, scheuren of plassen op uw balkonvloer? Lees welke klachten over de afwerking gaan en wanneer eerst onderzoek naar de ondergrond nodig is.",
     ),
     "/tips-advies/gietvloer-of-epoxyvloer/": (
-        "Gietvloer of epoxyvloer? Vergelijk opbouw en gebruik | JM Betonservice",
-        "Vergelijk een gietvloer, epoxy gietvloer en coating voor woning, garage of werkplaats: ondergrond, afwerking en hoe u offertes naast elkaar legt.",
+        "Epoxy gietvloer of coating? Verschillen en keuzehulp | JM Betonservice",
+        "Epoxy gietvloer of dunne coating voor uw garage of werkplaats? Vergelijk laagopbouw, betonvoorbereiding en belasting vóór u offertes vergelijkt.",
     ),
 }
 for route, (title, desc) in search_framing.items():
