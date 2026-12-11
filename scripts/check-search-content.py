@@ -235,7 +235,7 @@ for path in ("/diensten/betonreparatie/", "/tips-advies/betonrot-herkennen/", "/
     assert f'href="{path}"' in chooser and origin + path in urls, path
 for article, service, term in (
     ("betonrot-herkennen", "betonreparatie", "Betonrot en betonreparatie in Dordrecht"),
-    ("balkonvloer-coaten", "balkoncoatings", "Balkonvloer renoveren in Dordrecht"),
+    ("balkonvloer-coaten", "balkoncoatings", "Balkonreparatie en balkonrenovatie in Dordrecht"),
     ("gietvloer-of-epoxyvloer", "epoxyvloeren", "Epoxyvloer laten leggen in Dordrecht"),
 ):
     advisory = read(f"/tips-advies/{article}/")

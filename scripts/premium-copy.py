@@ -779,8 +779,8 @@ search_framing = {
         "Betonrot aan een balkonrand, trap of vloer laten herstellen in Dordrecht? Bekijk hoe JM de schade beoordeelt, wat de prijs bepaalt en welke foto’s helpen.",
     ),
     "/diensten/balkoncoatings/": (
-        "Balkonvloer renoveren in Dordrecht | JM Betonservice",
-        "Een betonnen balkonvloer laten renoveren of opnieuw coaten in Dordrecht? Bekijk het verschil tussen herstel en coating, de afwatering en de kostenfactoren.",
+        "Balkonreparatie en balkonrenovatie in Dordrecht | JM Betonservice",
+        "Balkonreparatie of balkonrenovatie in Dordrecht nodig? Lees wanneer betonherstel eerst nodig is, wanneer een coating past en wat de kosten bepaalt.",
     ),
     "/diensten/epoxyvloeren/": (
         "Epoxyvloer laten leggen in Dordrecht | JM Betonservice",
