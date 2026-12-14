@@ -409,7 +409,15 @@ choice = (
     '<p>Beide namen kunnen naar een afwerking met epoxy verwijzen. Vergelijk daarom niet alleen het woord “epoxy”, '
     'maar laat opschrijven welke lagen worden aangebracht, vanaf de bestaande vloer tot de toplaag. '
     'Vraag ook of het verwijderen van een oude laag en het herstellen van beschadigingen in de prijs zitten. '
-    'Als twee voorstellen daarin verschillen, is een prijs per vierkante meter niet één op één vergelijkbaar.</p></div>'
+    'Als twee voorstellen daarin verschillen, is een prijs per vierkante meter niet één op één vergelijkbaar.</p>'
+    '<h3 id="jm-pu-of-epoxy">PU of epoxy gietvloer: wat past bij uw ruimte?</h3>'
+    '<p>PU staat voor polyurethaan; epoxy is een andere kunsthars. Het materiaal alleen vertelt niet of een vloer past. '
+    'In een woonkamer zijn loopcomfort en vloerverwarming belangrijke vragen. Voor een garage of werkplaats tellen ook bandenbelasting, grip en het schoonmaken. '
+    'Vergelijk daarom de volledige vloeropbouw en vraag welke eigenschappen voor uw gebruik worden onderbouwd.</p>'
+    '<h3 id="jm-epoxy-buiten">Kan een epoxy gietvloer ook buiten?</h3>'
+    '<p>Kies voor een balkon niet automatisch hetzelfde vloersysteem als binnen. Laat toetsen of het systeem geschikt is voor buitengebruik '
+    'en bespreek zon, regen, afwatering en grip bij nat weer. Ziet u scheuren of losse stukken? Laat de schade dan eerst beoordelen. '
+    'Lees hoe we kijken naar <a href="/diensten/balkoncoatings/">balkonreparatie en een passende afwerking</a>.</p></div>'
 )
 advice.write_text(source.replace(anchor, choice + anchor, 1), encoding="utf-8")
 
