@@ -956,3 +956,26 @@ for route, subjects in info_pages.items():
     assert 'id="jm-editorial-schema"' not in markup
     page_path.write_text(markup.replace("</head>", positioning_schema(node, "jm-editorial-schema") + "</head>", 1), encoding="utf-8")
 print("JM archive navigation and enlarged work photos, plus five evidence-to-service schema connections.")
+
+# Show real archive evidence beside the advice without asserting job history.
+archive_paths = {
+    "betonrot-herkennen": (
+        "buitentrap-langs-bakstenen-muur", "Bekijk de werkfoto van een betonnen buitentrap",
+        "Een overzicht van de hele trap laat zien waar treden en randen zitten. Maak vanaf een veilige plek ook een detailfoto van de plek met schade. De werkfoto is een voorbeeld van het soort overzicht dat helpt, geen diagnose of voor-en-nafoto.",
+    ),
+    "balkonvloer-coaten": (
+        "balkonvloer-met-hekwerk", "Bekijk de werkfoto van een balkonvloer langs het hekwerk",
+        "Op de werkfoto is te zien hoe de vloer langs het hekwerk loopt. Voeg bij uw eigen overzicht ook een foto van de deurdrempel en afvoer toe. Zo is beter te bespreken waar de afwerking moet aansluiten, zonder op basis van een foto te bepalen of er betonherstel nodig is.",
+    ),
+}
+for route, (fragment, label, lead) in archive_paths.items():
+    path = root / "tips-advies" / route / "index.html"
+    html = path.read_text(encoding="utf-8")
+    marker = '<section class="section section--tight" aria-labelledby="jm-kostenpad">'
+    href = f"/projecten/#{fragment}"
+    assert html.count(marker) == 1 and href not in html, route
+    assert portfolio_markup.count(f'id="{fragment}"') == 1, fragment
+    block = ('<section class="section section--tight" aria-labelledby="jm-werkfoto-voorbeeld">'
+             '<div class="container"><h2 id="jm-werkfoto-voorbeeld">Voorbeeld uit ons werkarchief</h2>'
+             f'<p>{lead} <a href="{href}">{label}</a>.</p></div></section>')
+    path.write_text(html.replace(marker, block + marker, 1), encoding="utf-8")
