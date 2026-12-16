@@ -102,7 +102,10 @@ home_gallery = '<div class="gallery" data-gallery><ul class="gallery__filters" r
 once(home_gallery,
      '<p id="jm-betonschade-werk">Ziet u bij uw eigen trap of balkonrand scheuren of los beton? '
      '<a href="/diensten/betonreparatie/">Lees hoe wij betonschade in Dordrecht beoordelen</a> of '
-     '<a href="/projecten/#buitentrap-langs-bakstenen-muur">bekijk onze werkfoto van een buitentrap</a>.</p>' + home_gallery)
+     '<a href="/projecten/#buitentrap-langs-bakstenen-muur">bekijk onze werkfoto van een buitentrap</a>. '
+     'Twijfelt u of het beton zelf beschadigd is of alleen de afwerking slijt? '
+     '<a href="/tips-advies/betonrot-herkennen/">Herken de signalen van betonrot</a> of lees '
+     '<a href="/tips-advies/balkonvloer-coaten/">wanneer een balkonvloer een nieuwe coating kan krijgen</a>.</p>' + home_gallery)
 # Use clear text for certifications; no unverified badge, registration number,
 # company-versus-person certificate level, review scores or project counts.
 css = """<style id="jm-architect-design">
