@@ -979,3 +979,21 @@ for route, (fragment, label, lead) in archive_paths.items():
              '<div class="container"><h2 id="jm-werkfoto-voorbeeld">Voorbeeld uit ons werkarchief</h2>'
              f'<p>{lead} <a href="{href}">{label}</a>.</p></div></section>')
     path.write_text(html.replace(marker, block + marker, 1), encoding="utf-8")
+
+# Separate residential gietvloer intent from epoxy garage/workplace intent.
+# GSC 2026-12-10 through 16: "gietvloer dordrecht" surfaced both service URLs.
+floor_intent_edits = {
+    "diensten/gietvloeren/index.html": (
+        "Een vloer bepaalt voor een groot deel hoe een ruimte aanvoelt. Bij een gietvloer spelen niet alleen kleur en uitstraling een rol, maar ook dagelijks gebruik, onderhoud en de bestaande basis. Daarom is het verstandig eerst te kijken welk vloersysteem geschikt kan zijn.",
+        "Wilt u een naadloze gietvloer laten leggen in uw woning in Dordrecht? Begin met de bestaande ondervloer en het gebruik van de ruimte: een woonkamer, keuken of andere leefruimte vraagt om een passende combinatie van uitstraling, loopcomfort en onderhoud. Bespreek ook eventuele vloerverwarming. Zo kunt u eerst de geschikte vloeropbouw kiezen en daarna de afwerking vergelijken.",
+    ),
+    "diensten/epoxyvloeren/index.html": (
+        "Gietvloer is een verzamelnaam voor vloeren die vloeibaar worden aangebracht. Een epoxyvloer is een specifiek type kunststof gietvloer. Niet iedere gietvloer is van epoxy gemaakt.",
+        'Gietvloer is een verzamelnaam voor vloeren die vloeibaar worden aangebracht. Een epoxyvloer is een specifiek type kunststof gietvloer. Niet iedere gietvloer is van epoxy gemaakt. Zoekt u vooral een naadloze woonvloer waarbij uitstraling en loopcomfort belangrijk zijn? Bekijk dan onze <a href="/diensten/gietvloeren/">gietvloeren voor woningen in Dordrecht</a>. Op deze pagina staat juist de vloer voor garages, werkplaatsen en bedrijfsruimtes centraal.',
+    ),
+}
+for rel, (old, new) in floor_intent_edits.items():
+    path = root / rel
+    html = path.read_text(encoding="utf-8")
+    assert html.count(old) == 1, rel
+    path.write_text(html.replace(old, new, 1), encoding="utf-8")
