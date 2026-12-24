@@ -1003,3 +1003,28 @@ for rel, (old, new) in floor_intent_edits.items():
     html = path.read_text(encoding="utf-8")
     assert html.count(old) == 1, rel
     path.write_text(html.replace(old, new, 1), encoding="utf-8")
+
+# Give the existing egaliseren service a distinct preparation intent.
+# Search Console reports this URL unknown; strengthen links from relevant advice
+# without creating another service URL or presenting a DIY/structural solution.
+egal_slug = "/diensten/egaliseren/"
+egal_page = root / "diensten/egaliseren/index.html"
+egal_html = egal_page.read_text(encoding="utf-8")
+egal_section = """<section class="section section--tight" aria-labelledby="jm-egaliseren-keuze"><div class="container">
+<h2 id="jm-egaliseren-keuze">Egaliseren, plaatselijk herstellen of eerst onderzoeken?</h2>
+<p>Een dunne egalisatielaag kan kleine hoogteverschillen of een ruwe, stabiele ondergrond helpen uitvlakken vóór een nieuwe vloerafwerking. Loszittende delen, actieve scheuren of vocht vragen eerst een beoordeling. Egaliseren is niet hetzelfde als het herstellen van een constructieve scheur.</p>
+<p>Bij een renovatie tellen ook de gewenste vloerhoogte en de aansluiting op deuren en drempels. Stuur de geschatte oppervlakte, een overzichtsfoto en een detail van de oneffenheden. Vermeld welke vloer u wilt laten leggen en of er vloerverwarming is.</p>
+<p>Lees ook <a href="/tips-advies/vloer-voorbereiden/">hoe u een bestaande vloer voorbereidt</a> of <a href="/werkwijze/">hoe beoordeling en offerte bij JM verlopen</a>.</p>
+</div></section>"""
+assert egal_html.count("</main>") == 1 and 'id="jm-egaliseren-keuze"' not in egal_html
+egal_page.write_text(egal_html.replace("</main>", egal_section + "</main>", 1), encoding="utf-8")
+
+for rel, text_link in {
+    "tips-advies/vloer-voorbereiden/index.html": 'Is de ondervloer stabiel maar ongelijk? Lees <a href="/diensten/egaliseren/#jm-egaliseren-keuze">wanneer uw ondervloer egaliseren zinvol is</a> en wat we vóór een offerte nodig hebben.',
+    "tips-advies/gietvloer-of-epoxyvloer/index.html": 'Verschillen de voorstellen in voorbereiding? Bekijk <a href="/diensten/egaliseren/#jm-egaliseren-keuze">wat vloeregalisatie inhoudt</a> voordat u prijzen voor de afwerking vergelijkt.',
+}.items():
+    path = root / rel
+    html = path.read_text(encoding="utf-8")
+    assert html.count("</main>") == 1 and 'id="jm-egaliseren-advieslink"' not in html, rel
+    improved = f'<section class="section section--tight"><div class="container"><p id="jm-egaliseren-advieslink">{text_link}</p></div></section>'
+    path.write_text(html.replace("</main>", improved + "</main>", 1), encoding="utf-8")
