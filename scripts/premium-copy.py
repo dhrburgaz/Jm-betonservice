@@ -417,6 +417,12 @@ choice = (
     '<p>PU staat voor polyurethaan; epoxy is een andere kunsthars. Het materiaal alleen vertelt niet of een vloer past. '
     'In een woonkamer zijn loopcomfort en vloerverwarming belangrijke vragen. Voor een garage of werkplaats tellen ook bandenbelasting, grip en het schoonmaken. '
     'Vergelijk daarom de volledige vloeropbouw en vraag welke eigenschappen voor uw gebruik worden onderbouwd.</p>'
+    '<h3 id="jm-gietvloer-of-pvc">Gietvloer of PVC: wat is het verschil?</h3>'
+    '<p>Een gietvloer wordt vloeibaar aangebracht en vormt na uitharding doorgaans een aaneengesloten oppervlak. PVC bestaat meestal uit afzonderlijke stroken of tegels. '
+    'Voor beide zijn de vlakheid en staat van de ondervloer belangrijk. Bij de keuze voor een woning kunt u de uitstraling, het loopcomfort, de geschiktheid voor vloerverwarming, onderhoud en de benodigde voorbereiding vergelijken. '
+    'Vraag ook of het verwijderen van de bestaande vloer en het egaliseren in de offerte zijn opgenomen. '
+    'Wilt u een naadloze afwerking laten aanbrengen? Bekijk onze <a href="/diensten/gietvloeren/">gietvloeren voor woningen in Dordrecht</a>. '
+    'Deze vergelijking is keuzehulp; JM biedt op deze pagina geen PVC-legservice aan.</p>'
     '<h3 id="jm-epoxy-buiten">Kan een epoxy gietvloer ook buiten?</h3>'
     '<p>Kies voor een balkon niet automatisch hetzelfde vloersysteem als binnen. Laat toetsen of het systeem geschikt is voor buitengebruik '
     'en bespreek zon, regen, afwatering en grip bij nat weer. Ziet u scheuren of losse stukken? Laat de schade dan eerst beoordelen. '
@@ -818,8 +824,8 @@ search_framing = {
         "Loslatende coating, scheuren of plassen op uw balkonvloer? Lees welke klachten over de afwerking gaan en wanneer eerst onderzoek naar de ondergrond nodig is.",
     ),
     "/tips-advies/gietvloer-of-epoxyvloer/": (
-        "Epoxy gietvloer of coating? Verschillen en keuzehulp | JM Betonservice",
-        "Epoxy gietvloer of dunne coating voor uw garage of werkplaats? Vergelijk laagopbouw, betonvoorbereiding en belasting vóór u offertes vergelijkt.",
+        "Epoxy gietvloer of coating? Vergelijk PU en PVC | JM Betonservice",
+        "Epoxy gietvloer, PU, PVC of coating? Vergelijk vloeropbouw, ondergrond, dagelijks gebruik en voorbereiding vóór u een vloer kiest.",
     ),
 }
 for route, (title, desc) in search_framing.items():
