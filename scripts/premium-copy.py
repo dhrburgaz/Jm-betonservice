@@ -494,7 +494,7 @@ for slug, (title, description, label) in job_cards.items():
 old_intro = ('Bij JM Betonservice kunt u terecht voor een nieuwe vloerafwerking, werkzaamheden aan uw balkon of het herstellen van beschadigd beton. Kies hieronder de dienst waarover u meer wilt weten.')
 assert source.count(old_intro) == 1
 source = source.replace(old_intro,
-    'Zoekt u in Dordrecht een vakman voor betonherstel, een versleten balkon of een nieuwe vloer? Kies hieronder wat u wilt aanpakken. U hoeft de naam van het materiaal of de werkwijze nog niet te weten.', 1)
+    'Zoekt u in Dordrecht of de Drechtsteden een vakman voor betonherstel, een versleten balkon of een nieuwe vloer? Kies hieronder wat u wilt aanpakken. U hoeft de naam van het materiaal of de werkwijze nog niet te weten.', 1)
 service_index.write_text(source, encoding="utf-8")
 
 # A different decision from the existing epoxy-floor offer: when a client can
@@ -669,6 +669,8 @@ for slug, name in service_names.items():
     # The local area is explicit in the visible introduction or service heading.
     if "Dordrecht" in hero:
         service["areaServed"] = {"@type": "City", "name": "Dordrecht"}
+        if "Drechtsteden" in hero:
+            service["areaServed"] = [service["areaServed"], {"@type": "Place", "name": "Drechtsteden"}]
     graph = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": page_url + "#webpage", "url": page_url,
          "name": unescape(re.search(r'<h1[^>]*>([^<]+)</h1>', hero)[1]), "inLanguage": "nl-NL",
@@ -872,8 +874,9 @@ choose = """<section class="section section--tight" aria-labelledby="jm-zoekkeuz
 <li><strong>Los beton of roestsporen:</strong> kies <a href="/diensten/betonreparatie/">betonrot laten herstellen in Dordrecht</a> voor een beoordeling of <a href="/tips-advies/betonrot-herkennen/">bekijk eerst de signalen van betonrot</a>.</li>
 <li><strong>Schade of lekkage aan uw balkon:</strong> kies via <a href="/diensten/balkoncoatings/#jm-balkonreparatie">balkonreparatie</a> tussen betonherstel, onderzoek naar lekkage en vloerafwerking.</li>
 <li><strong>Versleten balkonvloer:</strong> bekijk <a href="/diensten/balkoncoatings/">balkonvloer renoveren of coaten</a> voor één balkon. Voor hetzelfde werk aan meerdere woningen start u bij <a href="/voor-vve/">balkonwerk voor VvE’s en beheerders</a>.</li>
+<li><strong>Een nieuwe woonvloer laten leggen:</strong> bekijk <a href="/diensten/gietvloeren/">gietvloeren voor woningen</a> en bij oneffenheden eerst <a href="/diensten/egaliseren/">egaliseren van de ondervloer</a>. Wilt u meer weten over de ondergrond? Lees <a href="/tips-advies/vloer-voorbereiden/">vloer voorbereiden</a>.</li>
 <li><strong>Garage of werkplaats:</strong> zoek gericht naar <a href="/diensten/epoxyvloeren/">een epoxyvloer laten leggen</a>, naar <a href="/diensten/vloercoatings/">een bestaande garagevloer opnieuw coaten</a> of <a href="/tips-advies/gietvloer-of-epoxyvloer/">vergelijk de vloeropbouw voordat u kiest</a>.</li>
-</ul></div></section>"""
+</ul><p>Ligt uw project buiten de Drechtsteden? Vermeld uw plaats en postcode in uw <a href="/contact/">aanvraag</a>; dan bespreken we of de werkzaamheden op die locatie mogelijk zijn.</p></div></section>"""
 hub = root / "diensten/index.html"
 html = hub.read_text(encoding="utf-8")
 start = html.index('<section class="page-hero"')
