@@ -1065,7 +1065,7 @@ water_triage = """<section class="section section--tight" aria-labelledby="jm-wa
 <li><strong>Roestsporen, los beton of een veranderende scheur:</strong> laat eerst de betonschade en bij twijfel de constructieve veiligheid deskundig beoordelen. Bekijk ook <a href="/diensten/betonreparatie/">beton laten herstellen</a>.</li></ul>
 <h3>Wat helpt bij een beoordeling van een lekkende betonscheur?</h3>
 <p>Stuur, als u dit veilig kunt doen, één overzichtsfoto van de ruimte, één detailfoto van de plek en beschrijf wanneer het water zichtbaar wordt, bijvoorbeeld alleen bij regen of ook tijdens droge perioden. Vermeld wand, vloer of aansluiting, eerdere reparaties, plaats en postcode. Blijf weg van loshangend beton en water bij elektra.</p>
-<p>JM neemt projecten aan in Zuid-Holland (waaronder Dordrecht en de Drechtsteden) en Amsterdam. <a href="/contact/?dienst=injectiewerk-vochtproblemen">Leg uw situatie voor</a>; dan bespreken we welke beoordeling of werkzaamheden kunnen passen.</p>
+<p>JM neemt projecten aan in Zuid-Holland (waaronder Dordrecht en de Drechtsteden) en Amsterdam. <a href="/contact/">Leg uw situatie voor</a>; dan bespreken we welke beoordeling of werkzaamheden kunnen passen.</p>
 <p>Algemene technische achtergrond: <a href="https://gcc.sika.com/en/construction/waterproofing/injection.html">Sika over verschillende injectiesystemen</a>. Dit is geen aanbeveling van een specifiek product en geen claim dat JM standaard een bepaald merk gebruikt.</p></div></section>"""
 assert injection_html.count("</main>") == 1 and 'id="jm-water-door-scheur"' not in injection_html
 injection_html = injection_html.replace("</main>", water_triage + "</main>", 1)
