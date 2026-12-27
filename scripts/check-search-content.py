@@ -311,3 +311,12 @@ for url in urls:
     generated = read(urlsplit(url).path)
     assert "Zuid-Holland, Zeeland en" not in generated and '"Regio Amsterdam"' not in generated, url
 print("Injection customer triage, canonical repair link and confirmed geo scope PASS.")
+
+# IndexNow proof must be UTF-8 exact key text at the public root, and not a
+# page-sitemap entry. CI does not send any request to IndexNow.
+indexnow_key = Path(__file__).with_name("indexnow-key.txt").read_text(encoding="utf-8").strip()
+assert re.fullmatch(r"[a-f0-9]{32}", indexnow_key)
+assert (root / f"{indexnow_key}.txt").read_bytes() == indexnow_key.encode("utf-8")
+assert origin + "/" + indexnow_key + ".txt" not in urls
+assert len(list(root.glob(f"{indexnow_key}.txt"))) == 1
+print("IndexNow ownership text file exists at root, exact body, not in page sitemap; no submissions.")

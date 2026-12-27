@@ -463,3 +463,10 @@ for page in root.rglob("*.html"):
         "Zuid-Holland, Zeeland en regio Amsterdam", "Zuid-Holland en Amsterdam")
     if updated != source:
         page.write_text(updated, encoding="utf-8")
+
+# IndexNow ownership proof is a public file, not a secret. Do not send API
+# submissions from the build. Submit only distinctly changed URLs manually
+# after verifying their production status.
+indexnow_key = Path(__file__).with_name("indexnow-key.txt").read_text(encoding="utf-8").strip()
+assert re.fullmatch(r"[a-f0-9]{32}", indexnow_key)
+(root / f"{indexnow_key}.txt").write_text(indexnow_key, encoding="utf-8")
