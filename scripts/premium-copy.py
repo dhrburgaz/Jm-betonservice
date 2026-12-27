@@ -1090,3 +1090,39 @@ injection_link = '<a href="/diensten/injectiewerk-vochtproblemen/">scheuren en v
 assert injection_repair_html.count(injection_link) == 1
 injection_repair_path.write_text(injection_repair_html.replace(injection_link,
     '<a href="/diensten/injectiewerk-vochtproblemen/">wat te doen bij water door een scheur in beton</a>', 1), encoding="utf-8")
+
+# The 27 Nov–24 Dec GSC query "betonreparatie delft" already surfaced this
+# canonical service URL. Add a useful Delft planning answer here rather than
+# a cloned locality page or an unverified claim about local work completed.
+delft_path = root / "diensten/betonreparatie/index.html"
+delft_html = delft_path.read_text(encoding="utf-8")
+delft_section = """<section class="section section--tight" aria-labelledby="jm-betonreparatie-delft"><div class="container">
+<h2 id="jm-betonreparatie-delft">Betonreparatie in Delft: wat is nodig vóór een offerte?</h2>
+<p>JM Betonservice werkt vanuit Dordrecht en neemt projecten aan in Zuid-Holland, waaronder Delft. Bij schade aan een betonnen balkonrand, latei, trap of vloer kijken we eerst naar de situatie en bereikbaarheid. Neem de plaats en postcode, overzichtsfoto’s en details van de schade mee in uw aanvraag; een diagnose op basis van alleen foto’s is niet altijd mogelijk.</p>
+<h3>Bereikbaarheid en bijzondere gebouwen in Delft</h3>
+<ul class="checklist">
+<li><strong>Binnenstad:</strong> ligt het pand in of bij het autoluwe gebied? Vermeld of de plek vanaf de straat of alleen via een binnenterrein bereikbaar is. Bespreek vóór het werk hoe materiaal en materieel bij het pand kunnen komen. Raadpleeg zo nodig het <a href="https://www.delft.nl/sites/default/files/2024-05/Actualisatie-ontheffingenbeleid-autoluw-plusgebied.pdf">gemeentelijke ontheffingenbeleid</a> en controleer de actuele eisen voor uw project.</li>
+<li><strong>Monument of beschermd stadsgezicht:</strong> vermeld vóór de opname dat het gebouw een beschermde status heeft. Bij werkzaamheden die materialen, uiterlijk of onderdelen raken, laat eerst met de gemeente vaststellen welke voorwaarden gelden. <a href="https://erfgoeddelft.nl/monumenten">Erfgoed Delft</a> biedt informatie en advies.</li>
+<li><strong>Werk boven een entree, stoep of gemeenschappelijke route:</strong> vermeld wie eigenaar of beheerder is, hoeveel woningen of bouwdelen het betreft en welke doorgangen beschikbaar moeten blijven. Bespreek toegang, afzetting en eventuele gemeentelijke toestemming vóór de uitvoering.</li>
+</ul>
+<p>Vallen er stukken beton of is er een vermoeden dat een constructiedeel onveilig is? Houd afstand en waarschuw de beheerder; deskundige beoordeling is nodig. Voor meerdere appartementen is ook onze <a href="/voor-vve/">voorbereiding voor VvE’s en beheerders</a> relevant.</p>
+<p><a href="/contact/?dienst=betonreparatie">Leg uw betonreparatie in Delft voor</a>. We bespreken welke opname, herstelwerkzaamheden en afwerking bij uw situatie passen.</p>
+</div></section>"""
+assert delft_html.count("</main>") == 1 and 'id="jm-betonreparatie-delft"' not in delft_html
+delft_html = delft_html.replace("</main>", delft_section + "</main>", 1)
+delft_graph_pattern = r'<script type="application/ld\+json" id="jm-service-schema">(.*?)</script>'
+def delft_scope(match):
+    graph = json.loads(match[1])
+    service = next(item for item in graph["@graph"] if item["@type"] == "Service")
+    prior = service.get("areaServed", [])
+    if isinstance(prior, dict):
+        prior = [prior]
+    for place in ({"@type": "AdministrativeArea", "name": "Zuid-Holland"},
+                  {"@type": "City", "name": "Delft"}):
+        if place not in prior:
+            prior.append(place)
+    service["areaServed"] = prior
+    return positioning_schema(graph, "jm-service-schema")
+delft_html, count = re.subn(delft_graph_pattern, delft_scope, delft_html, count=1, flags=re.S)
+assert count == 1
+delft_path.write_text(delft_html, encoding="utf-8")

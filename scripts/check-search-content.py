@@ -320,3 +320,19 @@ assert (root / f"{indexnow_key}.txt").read_bytes() == indexnow_key.encode("utf-8
 assert origin + "/" + indexnow_key + ".txt" not in urls
 assert len(list(root.glob(f"{indexnow_key}.txt"))) == 1
 print("IndexNow ownership text file exists at root, exact body, not in page sitemap; no submissions.")
+
+# A distinct locality-planning section stays on the existing service URL.
+delft=read("/diensten/betonreparatie/")
+assert delft.count('id="jm-betonreparatie-delft"')==1
+plan=delft.split('aria-labelledby="jm-betonreparatie-delft"',1)[1].split("</section>",1)[0]
+for phrase in ("Betonreparatie in Delft", "autoluwe gebied", "beschermd stadsgezicht", "afzetting"):
+    assert phrase in plan, phrase
+assert 'href="https://erfgoeddelft.nl/monumenten"' in plan
+for href in ("/voor-vve/", "/contact/?dienst=betonreparatie"):
+    assert f'href="{href}"' in plan
+g=json_ld(delft,"jm-service-schema")
+places=next(n for n in g["@graph"] if n["@type"]=="Service")["areaServed"]
+assert {"@type":"City","name":"Delft"} in places
+assert {"@type":"AdministrativeArea","name":"Zuid-Holland"} in places
+assert '<link rel="canonical" href="'+origin+'/diensten/betonreparatie/">' in delft
+print("Delft concrete repair planning, source links, same service canonical and explicit scope PASS.")
