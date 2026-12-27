@@ -876,7 +876,7 @@ choose = """<section class="section section--tight" aria-labelledby="jm-zoekkeuz
 <li><strong>Versleten balkonvloer:</strong> bekijk <a href="/diensten/balkoncoatings/">balkonvloer renoveren of coaten</a> voor één balkon. Voor hetzelfde werk aan meerdere woningen start u bij <a href="/voor-vve/">balkonwerk voor VvE’s en beheerders</a>.</li>
 <li><strong>Een nieuwe woonvloer laten leggen:</strong> bekijk <a href="/diensten/gietvloeren/">gietvloeren voor woningen</a> en bij oneffenheden eerst <a href="/diensten/egaliseren/">egaliseren van de ondervloer</a>. Wilt u meer weten over de ondergrond? Lees <a href="/tips-advies/vloer-voorbereiden/">vloer voorbereiden</a>.</li>
 <li><strong>Garage of werkplaats:</strong> zoek gericht naar <a href="/diensten/epoxyvloeren/">een epoxyvloer laten leggen</a>, naar <a href="/diensten/vloercoatings/">een bestaande garagevloer opnieuw coaten</a> of <a href="/tips-advies/gietvloer-of-epoxyvloer/">vergelijk de vloeropbouw voordat u kiest</a>.</li>
-</ul><p>Ligt uw project buiten de Drechtsteden? Vermeld uw plaats en postcode in uw <a href="/contact/">aanvraag</a>; dan bespreken we of de werkzaamheden op die locatie mogelijk zijn.</p></div></section>"""
+</ul><p>JM werkt in Zuid-Holland en Amsterdam. Vermeld uw plaats en postcode in uw <a href="/contact/">aanvraag</a>; zo kunnen we de locatie en bereikbaarheid van het werk bespreken.</p></div></section>"""
 hub = root / "diensten/index.html"
 html = hub.read_text(encoding="utf-8")
 start = html.index('<section class="page-hero"')
@@ -1050,3 +1050,43 @@ tradeoffs = """<h3 id="jm-epoxy-nadelen">Wat zijn de nadelen van een epoxy gietv
 assert epoxy_html.count(marker)==1 and 'id="jm-epoxy-nadelen"' not in epoxy_html
 epoxy_html = epoxy_html.replace(marker, tradeoffs + marker, 1)
 epoxy_guide.write_text(epoxy_html, encoding="utf-8")
+
+# The concrete injection page already appeared for NL Web search, but customers
+# search by symptom. Answer the assessment question without diagnosing from
+# a picture or promising that injection solves all water ingress.
+injection_path = root / "diensten/injectiewerk-vochtproblemen/index.html"
+injection_html = injection_path.read_text(encoding="utf-8")
+water_triage = """<section class="section section--tight" aria-labelledby="jm-water-door-scheur"><div class="container">
+<h2 id="jm-water-door-scheur">Komt er water door een scheur in het beton?</h2>
+<p>Een natte scheur in een betonnen wand of vloer kan een route zijn waarlangs water binnendringt. Het zichtbare vochtpunt vertelt niet altijd waar het water vandaan komt. Daarom kijken we eerst naar de situatie, het soort schade en of injectiewerk zinvol is.</p>
+<ul class="checklist">
+<li><strong>Water lijkt vanuit een betonnen scheur of voeg te komen:</strong> laat beoordelen of die opening de oorzaak van het vochtprobleem is en of injecteren bij deze situatie past.</li>
+<li><strong>Een hele wand is nat, of water komt bij een deur of afvoer naar binnen:</strong> scheurinjectie is geen algemene oplossing voor alle kelder-, leiding- of afwateringsproblemen. Eerst moet de oorzaak duidelijk zijn.</li>
+<li><strong>Roestsporen, los beton of een veranderende scheur:</strong> laat eerst de betonschade en bij twijfel de constructieve veiligheid deskundig beoordelen. Bekijk ook <a href="/diensten/betonreparatie/">beton laten herstellen</a>.</li></ul>
+<h3>Wat helpt bij een beoordeling van een lekkende betonscheur?</h3>
+<p>Stuur, als u dit veilig kunt doen, één overzichtsfoto van de ruimte, één detailfoto van de plek en beschrijf wanneer het water zichtbaar wordt, bijvoorbeeld alleen bij regen of ook tijdens droge perioden. Vermeld wand, vloer of aansluiting, eerdere reparaties, plaats en postcode. Blijf weg van loshangend beton en water bij elektra.</p>
+<p>JM neemt projecten aan in Zuid-Holland (waaronder Dordrecht en de Drechtsteden) en Amsterdam. <a href="/contact/">Leg uw situatie voor</a>; dan bespreken we welke beoordeling of werkzaamheden kunnen passen.</p>
+<p>Algemene technische achtergrond: <a href="https://gcc.sika.com/en/construction/waterproofing/injection.html">Sika over verschillende injectiesystemen</a>. Dit is geen aanbeveling van een specifiek product en geen claim dat JM standaard een bepaald merk gebruikt.</p></div></section>"""
+assert injection_html.count("</main>") == 1 and 'id="jm-water-door-scheur"' not in injection_html
+injection_html = injection_html.replace("</main>", water_triage + "</main>", 1)
+# Match machine-readable geography to the explicit visible service area.
+injection_graph_pattern = r'<script type="application/ld\+json" id="jm-service-schema">(.*?)</script>'
+def injection_scope(match):
+    graph = json.loads(match[1])
+    service = next(item for item in graph["@graph"] if item["@type"] == "Service")
+    service["areaServed"] = [
+        {"@type": "AdministrativeArea", "name": "Zuid-Holland"},
+        {"@type": "City", "name": "Amsterdam"},
+    ]
+    return positioning_schema(graph, "jm-service-schema")
+injection_html, count = re.subn(injection_graph_pattern, injection_scope, injection_html, count=1, flags=re.S)
+assert count == 1
+injection_path.write_text(injection_html, encoding="utf-8")
+
+# Use the existing repair-to-injection link rather than adding a second link.
+injection_repair_path = root / "diensten/betonreparatie/index.html"
+injection_repair_html = injection_repair_path.read_text(encoding="utf-8")
+injection_link = '<a href="/diensten/injectiewerk-vochtproblemen/">scheuren en vochtproblemen</a>'
+assert injection_repair_html.count(injection_link) == 1
+injection_repair_path.write_text(injection_repair_html.replace(injection_link,
+    '<a href="/diensten/injectiewerk-vochtproblemen/">wat te doen bij water door een scheur in beton</a>', 1), encoding="utf-8")

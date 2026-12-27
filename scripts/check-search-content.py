@@ -288,3 +288,26 @@ for href in ("/diensten/betonreparatie/", "/tips-advies/betonrot-herkennen/",
              "/contact/?dienst=betonreparatie", "/contact/?dienst=balkoncoatings"):
     assert f'href="{href}"' in triage, href
 print("Balcony repair triage, distinct contact routes and unchanged canonical PASS.")
+
+# The water-crack improvement answers a specific public enquiry and keeps
+# the service boundary and confirmed geography consistent.
+water = read("/diensten/injectiewerk-vochtproblemen/")
+assert water.count('id="jm-water-door-scheur"') == 1
+triage = water.split('aria-labelledby="jm-water-door-scheur"', 1)[1].split("</section>", 1)[0]
+for phrase in ("Komt er water door een scheur in het beton?", "geen algemene oplossing",
+               "één overzichtsfoto", "Zuid-Holland", "Amsterdam"):
+    assert phrase in triage, phrase
+assert 'href="/contact/"' in triage and 'href="/diensten/betonreparatie/"' in triage
+graph = json_ld(water, "jm-service-schema")
+service = next(item for item in graph["@graph"] if item["@type"] == "Service")
+assert service["areaServed"] == [
+    {"@type": "AdministrativeArea", "name": "Zuid-Holland"},
+    {"@type": "City", "name": "Amsterdam"},
+]
+assert 'href="/diensten/injectiewerk-vochtproblemen/">wat te doen bij water door een scheur in beton' in read("/diensten/betonreparatie/")
+assert "JM werkt in Zuid-Holland en Amsterdam." in read("/diensten/")
+assert set(business["areaServed"]) == {"Dordrecht", "Zuid-Holland", "Amsterdam"}
+for url in urls:
+    generated = read(urlsplit(url).path)
+    assert "Zuid-Holland, Zeeland en" not in generated and '"Regio Amsterdam"' not in generated, url
+print("Injection customer triage, canonical repair link and confirmed geo scope PASS.")
