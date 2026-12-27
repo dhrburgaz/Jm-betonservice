@@ -1028,3 +1028,22 @@ for rel, text_link in {
     assert html.count("</main>") == 1 and 'id="jm-egaliseren-advieslink"' not in html, rel
     improved = f'<section class="section section--tight"><div class="container"><p id="jm-egaliseren-advieslink">{text_link}</p></div></section>'
     path.write_text(html.replace("</main>", improved + "</main>", 1), encoding="utf-8")
+
+# The 18–24 Dec GSC query cluster (epoxy gietvloer, epoxy gietvloeren,
+# epoxy gietvloer nadelen) drew 61 guide impressions at average position 10.95
+# with zero reported clicks. Give the downside/decision query an explicit
+# answer in the existing guide before the price path; no new competing URL.
+epoxy_guide = root / "tips-advies/gietvloer-of-epoxyvloer/index.html"
+epoxy_html = epoxy_guide.read_text(encoding="utf-8")
+marker = '<h3 id="jm-epoxy-buiten">'
+tradeoffs = """<h3 id="jm-epoxy-nadelen">Wat zijn de nadelen van een epoxy gietvloer?</h3>
+<ul class="checklist">
+<li><strong>De ondergrond telt:</strong> epoxy moet zich goed aan de bestaande vloer hechten. Vocht, losse lagen of scheuren vragen eerst onderzoek en voorbereiding. Niet iedere beschadiging is met een nieuwe laag op te lossen.</li>
+<li><strong>Grip en afwerking:</strong> in een garage of werkplaats kan water bij het dagelijkse gebruik horen. Vraag welke grip het voorgestelde systeem heeft in natte omstandigheden en wat dit betekent voor schoonmaken.</li>
+<li><strong>Gebruiksonderbreking:</strong> vraag niet alleen wanneer de vloer beloopbaar is maar ook wanneer voertuigen en zware spullen terug kunnen. De termijn hangt af van systeem en omstandigheden.</li>
+<li><strong>Buitengebruik:</strong> een systeem voor binnen is niet automatisch geschikt voor zon, regen of een balkon. Laat de fabrikantseisen voor het voorgestelde systeem meewegen.</li></ul>
+<p>Is uw bestaande vloer nog bruikbaar? Laat vergelijken of plaatselijk herstel en een coating volstaan, of dat een uitgebreider vloersysteem nodig is. Bekijk onze <a href="/diensten/epoxyvloeren/">epoxyvloeren voor garage en werkplaats in Dordrecht</a> voor een beoordeling van uw eigen vloer.</p>
+<p>Algemene technische achtergrond: <a href="https://aus.sika.com/content/au/main/en/construction/flooring/resin-flooring/epoxy-flooring-productssystems.html">Sika, epoxyvloersystemen en ondergrondvoorbereiding</a>. Dit is geen vermelding van een product of merk dat JM standaard gebruikt.</p>"""
+assert epoxy_html.count(marker)==1 and 'id="jm-epoxy-nadelen"' not in epoxy_html
+epoxy_html = epoxy_html.replace(marker, tradeoffs + marker, 1)
+epoxy_guide.write_text(epoxy_html, encoding="utf-8")
