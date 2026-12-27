@@ -1089,4 +1089,4 @@ injection_repair_html = injection_repair_path.read_text(encoding="utf-8")
 injection_link = '<a href="/diensten/injectiewerk-vochtproblemen/">scheuren en vochtproblemen</a>'
 assert injection_repair_html.count(injection_link) == 1
 injection_repair_path.write_text(injection_repair_html.replace(injection_link,
-    '<a href="/diensten/injectiewerk-vochtproblemen/#jm-water-door-scheur">wat te doen bij water door een scheur in beton</a>', 1), encoding="utf-8")
+    '<a href="/diensten/injectiewerk-vochtproblemen/">wat te doen bij water door een scheur in beton</a>', 1), encoding="utf-8")
