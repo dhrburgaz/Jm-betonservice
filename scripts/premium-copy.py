@@ -876,7 +876,7 @@ choose = """<section class="section section--tight" aria-labelledby="jm-zoekkeuz
 <li><strong>Versleten balkonvloer:</strong> bekijk <a href="/diensten/balkoncoatings/">balkonvloer renoveren of coaten</a> voor één balkon. Voor hetzelfde werk aan meerdere woningen start u bij <a href="/voor-vve/">balkonwerk voor VvE’s en beheerders</a>.</li>
 <li><strong>Een nieuwe woonvloer laten leggen:</strong> bekijk <a href="/diensten/gietvloeren/">gietvloeren voor woningen</a> en bij oneffenheden eerst <a href="/diensten/egaliseren/">egaliseren van de ondervloer</a>. Wilt u meer weten over de ondergrond? Lees <a href="/tips-advies/vloer-voorbereiden/">vloer voorbereiden</a>.</li>
 <li><strong>Garage of werkplaats:</strong> zoek gericht naar <a href="/diensten/epoxyvloeren/">een epoxyvloer laten leggen</a>, naar <a href="/diensten/vloercoatings/">een bestaande garagevloer opnieuw coaten</a> of <a href="/tips-advies/gietvloer-of-epoxyvloer/">vergelijk de vloeropbouw voordat u kiest</a>.</li>
-</ul><p>Ligt uw project buiten de Drechtsteden? Vermeld uw plaats en postcode in uw <a href="/contact/">aanvraag</a>; dan bespreken we of de werkzaamheden op die locatie mogelijk zijn.</p></div></section>"""
+</ul><p>JM werkt in Zuid-Holland en Amsterdam. Vermeld uw plaats en postcode in uw <a href="/contact/">aanvraag</a>; zo kunnen we de locatie en bereikbaarheid van het werk bespreken.</p></div></section>"""
 hub = root / "diensten/index.html"
 html = hub.read_text(encoding="utf-8")
 start = html.index('<section class="page-hero"')
