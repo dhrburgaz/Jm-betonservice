@@ -174,19 +174,33 @@ for entry in ET.parse(root / "sitemap.xml").getroot():
         assert all([child.tag for child in image] == [f"{{{image_ns}}}loc"] for image in images)
         listed[route] = [image[0].text for image in images]
 
-assert {route: len(images) for route, images in listed.items()} == {
-    "/": 1, "/projecten/": 4, "/diensten/balkoncoatings/": 1,
-    "/diensten/betonreparatie/": 1, "/diensten/epoxyvloeren/": 1,
+# All eight commercial service routes must retain a real representative photo;
+# the portfolio retains its original four curated examples.
+expected_photo_ids = {
+    "/": {"F44"}, "/projecten/": {"F02", "F34", "F13", "F44"},
+    "/diensten/balkoncoatings/": {"F02"}, "/diensten/betonreparatie/": {"F34"},
+    "/diensten/epoxyvloeren/": {"F13"}, "/diensten/egaliseren/": {"F16"},
+    "/diensten/gietvloeren/": {"F44"}, "/diensten/grindvloeren/": {"F29"},
+    "/diensten/injectiewerk-vochtproblemen/": {"F32"}, "/diensten/vloercoatings/": {"F19"},
+    "/bedrijven/": {"F06"},
 }
-assert set(listed["/projecten/"]) == {images[0] for route, images in listed.items() if route != "/projecten/"}
+assert {route: len(images) for route, images in listed.items()} == {
+    route: len(ids) for route, ids in expected_photo_ids.items()
+}
+assert {route: {urlsplit(image).path.rsplit("/", 1)[-1].split(".", 1)[0] for image in images}
+        for route, images in listed.items()} == expected_photo_ids
+assert set(listed["/projecten/"]) == {listed[route][0] for route in (
+    "/", "/diensten/balkoncoatings/", "/diensten/betonreparatie/", "/diensten/epoxyvloeren/"
+)}
 assert len(set(listed["/projecten/"])) == 4
+assert len({image for images in listed.values() for image in images}) == 9
 for route, images in listed.items():
     img_sources = set(re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', read(route)))
     for image in images:
         parsed = urlsplit(image)
         assert image == origin + parsed.path and parsed.path.endswith(".jpeg"), image
         assert parsed.path in img_sources and (root / parsed.path.lstrip("/")).is_file(), (route, image)
-print("Image sitemap PASS: 4 real JPEGs, 8 associations across 5 indexable pages.")
+print("Image sitemap PASS: 9 real JPEGs, 14 associations across 11 indexable pages.")
 
 def json_ld(markup, marker):
     hits = re.findall(rf'<script type="application/ld\+json" id="{marker}">(.*?)</script>', markup, re.S)
