@@ -549,6 +549,12 @@ photo_routes = {
     "/diensten/balkoncoatings/": ("F02",),
     "/diensten/betonreparatie/": ("F34",),
     "/diensten/epoxyvloeren/": ("F13",),
+    "/diensten/egaliseren/": ("F16",),
+    "/diensten/gietvloeren/": ("F44",),
+    "/diensten/grindvloeren/": ("F29",),
+    "/diensten/injectiewerk-vochtproblemen/": ("F32",),
+    "/diensten/vloercoatings/": ("F19",),
+    "/bedrijven/": ("F06",),
 }
 sitemap_ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
 image_ns = "http://www.google.com/schemas/sitemap-image/1.1"
